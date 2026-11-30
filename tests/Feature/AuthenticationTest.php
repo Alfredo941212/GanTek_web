@@ -53,6 +53,8 @@ class AuthenticationTest extends TestCase
         $response = $this->post(route('register.process'), [
             'name' => 'Usuario GanTek',
             'email' => 'nuevo@gantek.test',
+            'privacy_accepted' => '1',
+            'terms_accepted' => '1',
             'password' => 'GanTek123',
             'password_confirmation' => 'GanTek123',
         ]);
@@ -66,6 +68,71 @@ class AuthenticationTest extends TestCase
         $this->assertNotNull($user);
         $this->assertTrue(Hash::check('GanTek123', $user->password));
         $this->assertFalse($user->puede_gestionar_catalogos);
+    }
+
+    public function test_registration_requires_acceptance_of_privacy_notice(): void
+    {
+        $this->from(route('register'))->post(route('register.process'), [
+            'name' => 'Usuario GanTek',
+            'email' => 'sin-aviso@gantek.test',
+            'password' => 'GanTek123',
+            'password_confirmation' => 'GanTek123',
+        ])->assertRedirect(route('register'))->assertSessionHasErrors('privacy_accepted');
+
+        $this->assertDatabaseMissing('users', ['email' => 'sin-aviso@gantek.test']);
+    }
+
+    public function test_public_information_pages_are_available(): void
+    {
+        foreach (['inicio', 'privacidad', 'terminos', 'permisos'] as $route) {
+            $this->get(route($route))->assertOk();
+        }
+    }
+
+    public function test_registration_requires_terms_acceptance(): void
+    {
+        $this->from(route('register'))->post(route('register.process'), [
+            'name' => 'Usuario GanTek',
+            'email' => 'sin-terminos@gantek.test',
+            'privacy_accepted' => '1',
+            'password' => 'GanTek123',
+            'password_confirmation' => 'GanTek123',
+        ])->assertRedirect(route('register'))->assertSessionHasErrors('terms_accepted');
+
+        $this->assertDatabaseMissing('users', ['email' => 'sin-terminos@gantek.test']);
+    }
+
+    public function test_new_google_user_must_accept_documents_before_account_creation(): void
+    {
+        $socialUser = (new SocialUser)->map(['id' => 'nuevo-google-id', 'name' => 'Nuevo Usuario', 'email' => 'google-nuevo@gantek.test', 'avatar' => null]);
+        $provider = Mockery::mock();
+        $provider->shouldReceive('user')->once()->andReturn($socialUser);
+        Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
+
+        $this->get(route('auth.google.callback'))->assertRedirect(route('auth.google.confirm'));
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'google-nuevo@gantek.test']);
+        $this->from(route('auth.google.confirm'))->post(route('auth.google.confirm.process'), [
+            'privacy_accepted' => '1',
+        ])->assertSessionHasErrors('terms_accepted');
+        $this->assertDatabaseMissing('users', ['email' => 'google-nuevo@gantek.test']);
+
+        $this->post(route('auth.google.confirm.process'), [
+            'privacy_accepted' => '1',
+            'terms_accepted' => '1',
+        ])->assertRedirect(route('dashboard'));
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'google-nuevo@gantek.test', 'google_id' => 'nuevo-google-id']);
+    }
+
+    public function test_google_confirmation_without_verified_callback_cannot_create_account(): void
+    {
+        $this->post(route('auth.google.confirm.process'), [
+            'privacy_accepted' => '1',
+            'terms_accepted' => '1',
+        ])->assertRedirect(route('login'));
+
+        $this->assertGuest();
     }
 
     public function test_registration_rejects_duplicate_email_and_weak_password(): void

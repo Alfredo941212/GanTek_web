@@ -115,6 +115,20 @@
                     >
                 </div>
 
+                <div class="mb-6">
+                    <label for="privacy_accepted" class="flex items-start gap-2 text-sm text-gray-700">
+                        <input id="privacy_accepted" type="checkbox" name="privacy_accepted" value="1" {{ old('privacy_accepted') ? 'checked' : '' }} required>
+                        <span>He leído y acepto el <a href="{{ route('privacidad') }}" target="_blank" rel="noopener" class="text-blue-600 underline">aviso de privacidad</a> (en revisión).</span>
+                    </label>
+                </div>
+
+                <div class="mb-6">
+                    <label for="terms_accepted" class="flex items-start gap-2 text-sm text-gray-700">
+                        <input id="terms_accepted" type="checkbox" name="terms_accepted" value="1" {{ old('terms_accepted') ? 'checked' : '' }} required>
+                        <span>He leído y acepto los <a href="{{ route('terminos') }}" target="_blank" rel="noopener" class="text-blue-600 underline">términos y condiciones</a>.</span>
+                    </label>
+                </div>
+
                 <button
                     type="submit"
                     class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg
