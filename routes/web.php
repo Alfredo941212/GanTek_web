@@ -51,6 +51,20 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/auth/google/confirmar', [SocialController::class, 'showGoogleConfirmation'])->name('auth.google.confirm');
     Route::post('/auth/google/confirmar', [SocialController::class, 'confirmGoogleRegistration'])->middleware('throttle:5,1')->name('auth.google.confirm.process');
 
+    // Páginas legales públicas de GanTek
+    Route::view('/privacidad', 'legal.privacidad')
+        ->name('legal.privacidad');
+
+    Route::view('/terminos', 'legal.terminos')
+        ->name('legal.terminos');
+
+    Route::view('/eliminacion-datos', 'legal.eliminacion-datos')
+        ->name('legal.eliminacion-datos');
+
+    // Ruta alternativa para el retorno de Google en HostGator.
+    Route::get('/google/retorno', [SocialController::class, 'handleGoogleCallback'])
+        ->name('auth.google.retorno');
+
     // Recuperación de contraseña
     Route::get('/olvide-contrasena', [AuthController::class, 'showForgotPassword'])
         ->name('password.request');
