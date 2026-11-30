@@ -17,8 +17,13 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\IaProduccionWebController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrdenioWebController;
+use App\Http\Controllers\ContactController;
 
-Route::get('/', fn() => redirect()->route('login'));
+Route::view('/', 'landing.index')->name('inicio');
+Route::view('/aviso-privacidad', 'landing.aviso-privacidad')->name('privacidad');
+Route::view('/terminos-condiciones', 'landing.terminos-condiciones')->name('terminos');
+Route::view('/permisos', 'landing.permisos')->name('permisos');
+Route::post('/contacto', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contacto.store');
 
 Route::middleware('guest')->group(function (): void {
 
@@ -43,12 +48,8 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/auth/google/callback', [SocialController::class, 'handleGoogleCallback'])
         ->name('auth.google.callback');
 
-    // Autenticación con Facebook
-    Route::get('/auth/facebook', [SocialController::class, 'redirectToFacebook'])
-        ->name('auth.facebook');
-
-    Route::get('/auth/facebook/callback', [SocialController::class, 'handleFacebookCallback'])
-        ->name('auth.facebook.callback');
+    Route::get('/auth/google/confirmar', [SocialController::class, 'showGoogleConfirmation'])->name('auth.google.confirm');
+    Route::post('/auth/google/confirmar', [SocialController::class, 'confirmGoogleRegistration'])->middleware('throttle:5,1')->name('auth.google.confirm.process');
 
     // Recuperación de contraseña
     Route::get('/olvide-contrasena', [AuthController::class, 'showForgotPassword'])

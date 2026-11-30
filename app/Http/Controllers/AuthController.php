@@ -28,6 +28,8 @@ class AuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'privacy_accepted' => ['accepted'],
+            'terms_accepted' => ['accepted'],
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => [
@@ -38,6 +40,8 @@ class AuthController extends Controller
                     ->numbers(),
             ],
         ], [
+            'privacy_accepted.accepted' => 'Debes aceptar el aviso de privacidad para crear tu cuenta.',
+            'terms_accepted.accepted' => 'Debes aceptar los términos y condiciones para crear tu cuenta.',
             'name.required' => 'El nombre es obligatorio.',
             'email.required' => 'El correo electrónico es obligatorio.',
             'email.email' => 'Ingresa un correo electrónico válido.',
