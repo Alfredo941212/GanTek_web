@@ -50,6 +50,16 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/auth/facebook/callback', [SocialController::class, 'handleFacebookCallback'])
         ->name('auth.facebook.callback');
 
+    // Páginas legales públicas de GanTek
+    Route::view('/privacidad', 'legal.privacidad')
+        ->name('legal.privacidad');
+
+    Route::view('/terminos', 'legal.terminos')
+        ->name('legal.terminos');
+
+    Route::view('/eliminacion-datos', 'legal.eliminacion-datos')
+        ->name('legal.eliminacion-datos');
+
     // Ruta alternativa para el retorno de Google en HostGator.
     Route::get('/google/retorno', [SocialController::class, 'handleGoogleCallback'])
         ->name('auth.google.retorno');
