@@ -18,6 +18,10 @@ use App\Http\Controllers\IaProduccionWebController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrdenioWebController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\AnalisisProduccionWebController;
+use App\Http\Controllers\ConfiguracionProduccionController;
+use App\Http\Controllers\Api\ReporteProduccionPdfController;
+use App\Http\Controllers\Api\ReporteProduccionExcelController;
 
 Route::view('/', 'landing.index')->name('inicio');
 Route::view('/aviso-privacidad', 'landing.aviso-privacidad')->name('privacidad');
@@ -155,6 +159,10 @@ Route::middleware('auth')->group(function (): void {
         ->parameters(['ordenios' => 'ordenio'])
         ->except('show');
 
+    Route::get(
+        '/analisis-produccion',
+        [AnalisisProduccionWebController::class, 'index']
+    )->name('produccion.analisis');
     // Producción y reportes
     Route::get('/produccion', [ReportController::class, 'index'])
         ->name('produccion.index');
@@ -166,6 +174,26 @@ Route::middleware('auth')->group(function (): void {
         '/analisis-ia',
         [IAProduccionWebController::class, 'index']
     )->name('ia.index');
+
+    Route::get(
+        '/produccion/configuracion',
+        [ConfiguracionProduccionController::class, 'edit']
+    )->name('produccion.configuracion.edit');
+
+    Route::put(
+        '/produccion/configuracion',
+        [ConfiguracionProduccionController::class, 'update']
+    )->name('produccion.configuracion.update');
+
+    Route::get(
+        '/reportes/produccion/pdf',
+        ReporteProduccionPdfController::class
+    )->name('reportes.produccion.pdf');
+
+    Route::get(
+        '/reportes/produccion/excel',
+        ReporteProduccionExcelController::class
+    )->name('reportes.produccion.excel');
 
     Route::get('/descargar-app', function () {
         return view('descargar-app', [
