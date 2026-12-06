@@ -109,6 +109,18 @@ class TareaController extends Controller
             ->with('success', 'Tarea cancelada.');
     }
 
+    public function destroy(
+    Request $request,
+    Tarea $tarea
+    ): RedirectResponse {
+        $this->validarPropietario($request, $tarea);
+
+        $tarea->delete();
+
+        return redirect()
+            ->route('agenda.index')
+            ->with('success', 'Tarea eliminada correctamente.');
+    }
     private function validarPropietario(
         Request $request,
         Tarea $tarea
