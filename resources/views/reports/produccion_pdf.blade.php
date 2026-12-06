@@ -4,73 +4,114 @@
 <head>
     <meta charset="UTF-8">
 
-    <title>
-        Reporte de producción GanTek
-    </title>
+    <title>Reporte de producción GanTek</title>
 
     <style>
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 12px;
+            font-size: 11px;
             color: #222;
         }
 
         h1 {
-            font-size: 22px;
+            font-size: 21px;
             margin-bottom: 5px;
+            color: #174d3a;
         }
 
         h2 {
-            font-size: 16px;
-            margin-top: 25px;
-            margin-bottom: 10px;
+            font-size: 15px;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            color: #174d3a;
         }
 
         .info {
-            margin-bottom: 20px;
+            margin-bottom: 15px;
+            line-height: 1.6;
         }
 
         .cards {
             width: 100%;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
         }
 
         .card {
             display: inline-block;
             width: 28%;
-            padding: 10px;
+            min-height: 48px;
+            padding: 8px;
             margin-right: 1%;
-            margin-bottom: 8px;
-            border: 1px solid #ddd;
+            margin-bottom: 7px;
+            border: 1px solid #d8e1dc;
             vertical-align: top;
         }
 
         .card strong {
             display: block;
-            font-size: 16px;
-            margin-top: 5px;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .estado-box {
+            margin-top: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #d5ddd9;
+            background: #f5f7f6;
+        }
+
+        .estado-normal {
+            background: #e7f5eb;
+        }
+
+        .estado-atencion {
+            background: #fff5d6;
+        }
+
+        .estado-bajo {
+            background: #fde8e4;
+        }
+
+        .estado-sin-datos {
+            background: #f2f2f2;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         th,
         td {
-            border: 1px solid #ddd;
-            padding: 7px;
+            border: 1px solid #d9dfdc;
+            padding: 5px;
             text-align: left;
         }
 
         th {
-            background-color: #eeeeee;
+            background-color: #e8f0ec;
+            font-size: 10px;
+        }
+
+        td {
+            font-size: 10px;
+        }
+
+        .positivo {
+            color: #18794e;
+            font-weight: bold;
+        }
+
+        .negativo {
+            color: #b83d35;
+            font-weight: bold;
         }
 
         .footer {
-            margin-top: 30px;
-            font-size: 10px;
+            margin-top: 25px;
+            font-size: 9px;
             color: #666;
         }
     </style>
@@ -83,6 +124,7 @@
     </h1>
 
     <div class="info">
+
         <strong>Usuario:</strong>
         {{ $usuario->name ?? 'Usuario GanTek' }}
         <br>
@@ -92,17 +134,18 @@
         <br>
 
         <strong>Desde:</strong>
-        {{ $desde }}
+        {{ \Illuminate\Support\Carbon::parse($desde)->format('d/m/Y') }}
         <br>
 
         <strong>Hasta:</strong>
-        {{ $hasta }}
+        {{ \Illuminate\Support\Carbon::parse($hasta)->format('d/m/Y') }}
+
     </div>
 
     <div class="cards">
 
         <div class="card">
-            Total producido
+            Producción total
 
             <strong>
                 {{ number_format($resumen['total'], 2) }} L
@@ -118,16 +161,32 @@
         </div>
 
         <div class="card">
-            Días con registros
+            Meta diaria
 
             <strong>
-                {{ $resumen['dias'] }}
+                {{ number_format($resumen['meta_diaria'], 2) }} L
             </strong>
         </div>
 
     </div>
 
     <div class="cards">
+
+        <div class="card">
+            Días del periodo
+
+            <strong>
+                {{ $resumen['dias'] }}
+            </strong>
+        </div>
+
+        <div class="card">
+            Días con producción
+
+            <strong>
+                {{ $resumen['dias_con_produccion'] }}
+            </strong>
+        </div>
 
         <div class="card">
             Sesiones realizadas
@@ -137,13 +196,98 @@
             </strong>
         </div>
 
+    </div>
+
+    <div class="cards">
+
         <div class="card">
-            Vacas atendidas
+            Cumplimiento
 
             <strong>
-                {{ $resumen['vacas_atendidas'] }}
+                @if ($resumen['cumplimiento'] === null)
+                    No disponible
+                @else
+                    {{ number_format($resumen['cumplimiento'], 2) }} %
+                @endif
             </strong>
         </div>
+
+        <div class="card">
+            Precio actual
+
+            <strong>
+                ${{ number_format($resumen['precio_actual'], 2) }}
+            </strong>
+        </div>
+
+        <div class="card">
+            Ingreso estimado
+
+            <strong>
+                ${{ number_format($resumen['ingreso_estimado'], 2) }}
+            </strong>
+        </div>
+
+    </div>
+
+    @php
+        $estadoTexto = match ($resumen['estado']) {
+            'normal' => 'Normal',
+            'atencion' => 'Atención',
+            'produccion_baja' => 'Producción baja',
+            'sin_datos' => 'Sin datos',
+            default => ucfirst(str_replace('_', ' ', $resumen['estado'])),
+        };
+
+        $estadoClase = match ($resumen['estado']) {
+            'normal' => 'estado-normal',
+            'atencion' => 'estado-atencion',
+            'produccion_baja' => 'estado-bajo',
+            'sin_datos' => 'estado-sin-datos',
+            default => 'estado-sin-datos',
+        };
+    @endphp
+
+    <div class="estado-box {{ $estadoClase }}">
+
+        <strong>
+            Estado de producción:
+            {{ $estadoTexto }}
+        </strong>
+
+        <br><br>
+
+        @if ($resumen['estado'] === 'sin_datos')
+
+            No existen registros de ordeña finalizados para el periodo seleccionado.
+
+        @else
+
+            <strong>Diferencia contra meta:</strong>
+
+            @if ($resumen['diferencia_litros'] !== null)
+
+                <span class="{{ $resumen['diferencia_litros'] < 0 ? 'negativo' : 'positivo' }}">
+                    {{ $resumen['diferencia_litros'] > 0 ? '+' : '' }}
+                    {{ number_format($resumen['diferencia_litros'], 2) }} L
+                </span>
+
+            @endif
+
+            <br>
+
+            <strong>Impacto económico estimado:</strong>
+
+            @if ($resumen['impacto_estimado'] !== null)
+
+                <span class="{{ $resumen['impacto_estimado'] < 0 ? 'negativo' : 'positivo' }}">
+                    {{ $resumen['impacto_estimado'] > 0 ? '+' : '' }}
+                    ${{ number_format($resumen['impacto_estimado'], 2) }}
+                </span>
+
+            @endif
+
+        @endif
 
     </div>
 
@@ -152,47 +296,73 @@
     </h2>
 
     <table>
+
         <thead>
             <tr>
                 <th>Fecha</th>
                 <th>Litros</th>
+                <th>Meta</th>
+                <th>Cumpl.</th>
+                <th>Precio/L</th>
+                <th>Ingreso</th>
+                <th>Impacto</th>
                 <th>Sesiones</th>
             </tr>
         </thead>
 
         <tbody>
 
-            @forelse($resumen['diaria'] as $registro)
+            @forelse ($resumen['diaria'] as $registro)
 
                 <tr>
+
                     <td>
-                        {{ $registro['fecha'] }}
+                        {{ \Illuminate\Support\Carbon::parse($registro['fecha'])->format('d/m/Y') }}
                     </td>
 
                     <td>
-                        {{ number_format(
-                            $registro['litros'],
-                            2
-                        ) }} L
+                        {{ number_format($registro['litros'], 2) }}
+                    </td>
+
+                    <td>
+                        {{ number_format($registro['meta'], 2) }}
+                    </td>
+
+                    <td>
+                        {{ number_format($registro['cumplimiento'], 2) }} %
+                    </td>
+
+                    <td>
+                        ${{ number_format($registro['precio_litro'], 2) }}
+                    </td>
+
+                    <td>
+                        ${{ number_format($registro['ingreso_estimado'], 2) }}
+                    </td>
+
+                    <td class="{{ $registro['impacto_estimado'] < 0 ? 'negativo' : 'positivo' }}">
+                        {{ $registro['impacto_estimado'] > 0 ? '+' : '' }}
+                        ${{ number_format($registro['impacto_estimado'], 2) }}
                     </td>
 
                     <td>
                         {{ $registro['sesiones'] }}
                     </td>
+
                 </tr>
 
             @empty
 
                 <tr>
-                    <td colspan="3">
-                        No hay registros de producción
-                        para el periodo seleccionado.
+                    <td colspan="8">
+                        No existen registros de producción para el periodo seleccionado.
                     </td>
                 </tr>
 
             @endforelse
 
         </tbody>
+
     </table>
 
     <h2>
@@ -200,6 +370,7 @@
     </h2>
 
     <table>
+
         <thead>
             <tr>
                 <th>Grupo</th>
@@ -210,23 +381,22 @@
 
         <tbody>
 
-            @forelse($resumen['grupos'] as $registro)
+            @forelse ($resumen['grupos'] as $registro)
 
                 <tr>
+
                     <td>
                         {{ $registro['grupo'] }}
                     </td>
 
                     <td>
-                        {{ number_format(
-                            $registro['litros'],
-                            2
-                        ) }} L
+                        {{ number_format($registro['litros'], 2) }} L
                     </td>
 
                     <td>
                         {{ $registro['sesiones'] }}
                     </td>
+
                 </tr>
 
             @empty
@@ -240,11 +410,14 @@
             @endforelse
 
         </tbody>
+
     </table>
 
     <div class="footer">
+
         Reporte generado por GanTek el
         {{ now()->format('d/m/Y H:i') }}.
+
     </div>
 
 </body>
