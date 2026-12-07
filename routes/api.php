@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\AiChatController;
 use App\Http\Controllers\Api\ReporteProduccionPdfController;
 use App\Http\Controllers\Api\ReporteProduccionExcelController;
 use App\Http\Controllers\Api\AnalisisProduccionController;
+use App\Http\Controllers\Api\SubscriptionController as ApiSubscriptionController;
 /*
 |--------------------------------------------------------------------------
 | Catálogos geográficos
@@ -237,4 +238,17 @@ Route::middleware('auth:sanctum')->group(function () {
         '/reportes/produccion/excel',
         ReporteProduccionExcelController::class
     );
+
+
+    // Suscripciones para GanTek Móvil
+    Route::get('/subscription', [ApiSubscriptionController::class, 'show'])
+        ->name('api.subscription.show');
+
+    Route::post('/subscription/start', [ApiSubscriptionController::class, 'start'])
+        ->middleware('throttle:5,1')
+        ->name('api.subscription.start');
+
+    Route::post('/subscription/cancel', [ApiSubscriptionController::class, 'cancel'])
+        ->middleware('throttle:5,1')
+        ->name('api.subscription.cancel');
 });
