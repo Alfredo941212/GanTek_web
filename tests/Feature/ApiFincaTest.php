@@ -18,6 +18,7 @@ class ApiFincaTest extends TestCase
             'database/migrations/2026_09_15_143411_create_personal_access_tokens_table.php',
             'database/migrations/2026_09_12_161456_add_catalog_management_permission_to_users_table.php',
             'database/migrations/2026_10_20_121413_create_ubicaciones_tables.php',
+            'database/migrations/2026_12_06_000000_create_billing_subscriptions.php',
         ];
     }
 

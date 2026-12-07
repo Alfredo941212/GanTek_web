@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GanadoRequest;
 use App\Models\Ganado;
+use App\Services\PlanLimitsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,9 +39,13 @@ class GanadoController extends Controller
         ]);
     }
 
-    public function store(GanadoRequest $request): JsonResponse
+    public function store(GanadoRequest $request, PlanLimitsService $plans): JsonResponse
     {
-        $ganado = Ganado::create($request->validated());
+        $ganado = $plans->create(
+            $request->user(),
+            Ganado::class,
+            fn (): Ganado => Ganado::create($request->validated()),
+        );
 
         return response()->json([
             'message' => 'Animal registrado correctamente.',

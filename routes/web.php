@@ -3,21 +3,22 @@
 
 use App\Http\Controllers\Auth\SocialController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FincaController;
 use App\Http\Controllers\GanadoController;
+use App\Http\Controllers\IaProduccionWebController;
 use App\Http\Controllers\LoteController;
+use App\Http\Controllers\OrdenioWebController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistroOrdenioController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\TareaController;
 use App\Http\Controllers\VacunacionController;
 use App\Http\Controllers\VacunaController;
 use App\Http\Controllers\VeterinarioController;
-use App\Http\Controllers\TareaController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\IaProduccionWebController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\OrdenioWebController;
-use App\Http\Controllers\ContactController;
 
 Route::view('/', 'landing.index')->name('inicio');
 Route::view('/aviso-privacidad', 'landing.aviso-privacidad')->name('privacidad');
@@ -89,6 +90,9 @@ Route::middleware('guest')->group(function (): void {
 
 // Rutas para usuarios autenticados
 Route::middleware('auth')->group(function (): void {
+    Route::get('/plan-y-pagos', [SubscriptionController::class, 'show'])->name('subscription.show');
+    Route::post('/plan-y-pagos', [SubscriptionController::class, 'start'])->middleware('throttle:6,1')->name('subscription.start');
+    Route::post('/plan-y-pagos/cancelar', [SubscriptionController::class, 'cancel'])->middleware('throttle:6,1')->name('subscription.cancel');
 
     // Cerrar sesión
     Route::post('/logout', [AuthController::class, 'logout'])
@@ -164,7 +168,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get(
         '/analisis-ia',
-        [IAProduccionWebController::class, 'index']
+        [IaProduccionWebController::class, 'index']
     )->name('ia.index');
 
     Route::get('/descargar-app', function () {

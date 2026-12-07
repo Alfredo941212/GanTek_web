@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Http\Controllers\Api\AiChatController;
 use App\Http\Controllers\Api\AnalisisIAController;
 use App\Http\Controllers\Api\AnalisisProduccionGrupoController;
 use App\Http\Controllers\Api\AuthController;
@@ -9,25 +10,28 @@ use App\Http\Controllers\Api\FincaController;
 use App\Http\Controllers\Api\GanadoController;
 use App\Http\Controllers\Api\GrupoOrdenioController;
 use App\Http\Controllers\Api\LoteController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\RegistroOrdenioController;
 use App\Http\Controllers\Api\ReporteProduccionController;
+use App\Http\Controllers\Api\ReporteProduccionExcelController;
+use App\Http\Controllers\Api\ReporteProduccionPdfController;
 use App\Http\Controllers\Api\SesionOrdenioController;
 use App\Http\Controllers\Api\TareaController;
 use App\Http\Controllers\Api\UbicacionController;
 use App\Http\Controllers\Api\VacunacionController;
 use App\Http\Controllers\Api\VacunaController;
 use App\Http\Controllers\Api\VeterinarioController;
+use App\Http\Controllers\SubscriptionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ProfileController;
-use App\Http\Controllers\Api\AiChatController;
-use App\Http\Controllers\Api\ReporteProduccionPdfController;
-use App\Http\Controllers\Api\ReporteProduccionExcelController;
+
 /*
 |--------------------------------------------------------------------------
 | Catálogos geográficos
 |--------------------------------------------------------------------------
 */
+
+Route::post('/webhooks/mercado-pago', [SubscriptionController::class, 'webhook']);
 
 Route::prefix('ubicaciones')
     ->name('api.ubicaciones.')

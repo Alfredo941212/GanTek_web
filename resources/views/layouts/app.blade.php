@@ -30,6 +30,7 @@
         ['vacunas.index', 'Catálogo de vacunas', 'vacunas.*'],
         ['vacunaciones.index', 'Vacunaciones', 'vacunaciones.*'],
         ['ordenios.index', 'Ordeños', 'ordenios.*'],
+        ['subscription.show', 'Plan y pagos', 'subscription.*'],
         ['agenda.index', 'Agenda', 'agenda.*'],
         ['descargar.app', 'Descargar aplicación', 'descargar.*'],
         //['ia.index', 'Análisis IA', 'ia.*'],

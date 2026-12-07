@@ -55,6 +55,12 @@ return [
         'key' => env('GEMINI_API_KEY'),
     ],
 
+    'mercado_pago' => [
+        'token' => env('MERCADO_PAGO_ACCESS_TOKEN'),
+        'webhook_secret' => env('MERCADO_PAGO_WEBHOOK_SECRET'),
+        'monthly_price' => env('MERCADO_PAGO_MONTHLY_PRICE'),
+    ],
+
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
     ],
