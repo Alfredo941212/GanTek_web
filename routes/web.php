@@ -15,6 +15,7 @@ use App\Http\Controllers\VeterinarioController;
 use App\Http\Controllers\TareaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\IaProduccionWebController;
+use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrdenioWebController;
 use App\Http\Controllers\ContactController;
@@ -93,6 +94,9 @@ Route::middleware('guest')->group(function (): void {
 
 // Rutas para usuarios autenticados
 Route::middleware('auth')->group(function (): void {
+    Route::get('/plan-y-pagos', [SubscriptionController::class, 'show'])->name('subscription.show');
+    Route::post('/plan-y-pagos', [SubscriptionController::class, 'start'])->middleware('throttle:6,1')->name('subscription.start');
+    Route::post('/plan-y-pagos/cancelar', [SubscriptionController::class, 'cancel'])->middleware('throttle:6,1')->name('subscription.cancel');
 
     // Cerrar sesión
     Route::post('/logout', [AuthController::class, 'logout'])
@@ -172,7 +176,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get(
         '/analisis-ia',
-        [IAProduccionWebController::class, 'index']
+        [IaProduccionWebController::class, 'index']
     )->name('ia.index');
 
     Route::get(

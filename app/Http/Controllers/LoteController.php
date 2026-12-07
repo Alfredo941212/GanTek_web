@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoteRequest;
 use App\Models\Finca;
 use App\Models\Lote;
+use App\Services\PlanLimitsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,9 +25,13 @@ class LoteController extends Controller
         return view('lotes.create', ['fincas' => Finca::forUser($request->user())->orderBy('nombre')->get()]);
     }
 
-    public function store(LoteRequest $request): RedirectResponse
+    public function store(LoteRequest $request, PlanLimitsService $plans): RedirectResponse
     {
-        Lote::create($request->validated());
+        $plans->create(
+            $request->user(),
+            Lote::class,
+            fn (): Lote => Lote::create($request->validated()),
+        );
 
         return redirect()->route('lotes.index')->with('success', 'Registro creado correctamente.');
     }

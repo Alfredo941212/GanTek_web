@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\VacunacionController;
 use App\Http\Controllers\Api\VacunaController;
 use App\Http\Controllers\Api\VeterinarioController;
 use Illuminate\Http\Request;
+use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\AiChatController;
@@ -29,6 +30,8 @@ use App\Http\Controllers\Api\AnalisisProduccionController;
 | Catálogos geográficos
 |--------------------------------------------------------------------------
 */
+
+Route::post('/webhooks/mercado-pago', [SubscriptionController::class, 'webhook']);
 
 Route::prefix('ubicaciones')
     ->name('api.ubicaciones.')

@@ -20,6 +20,7 @@ class UbicacionesTest extends TestCase
             'database/migrations/2026_09_12_161426_create_fincas_table.php',
             'database/migrations/2026_09_12_161456_add_catalog_management_permission_to_users_table.php',
             'database/migrations/2026_10_20_121413_create_ubicaciones_tables.php',
+            'database/migrations/2026_12_06_000000_create_billing_subscriptions.php',
         ];
     }
 
