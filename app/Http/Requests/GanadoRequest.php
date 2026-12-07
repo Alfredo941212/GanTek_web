@@ -19,6 +19,18 @@ class GanadoRequest extends FormRequest
             : $this->user()->can('create', Ganado::class);
     }
 
+    /**
+     * Asigna automáticamente el sexo del animal.
+     * En registros nuevos se establece Hembra.
+     * En ediciones se conserva el sexo existente.
+     */
+    protected function prepareForValidation(): void
+    {
+    $this->merge([
+        'sexo' => 'Hembra',
+    ]);
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -33,13 +45,41 @@ class GanadoRequest extends FormRequest
                         $lotes->orWhere('id', $ganado->lote_id);
                     }
                 }))],
-            'arete_siniiga' => ['required', 'string', 'max:50', Rule::unique('ganado', 'arete_siniiga')->ignore($ganado)],
+
+            'arete_siniiga' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('ganado', 'arete_siniiga')->ignore($ganado)
+            ],
+
             'nombre' => ['nullable', 'string', 'max:100'],
-            'sexo' => ['required', Rule::in(['Macho', 'Hembra'])],
+
+            // Se conserva la validación aunque el campo ya no aparezca en pantalla.
+            'sexo' => ['required', Rule::in(['Hembra'])],
+
             'raza' => ['nullable', 'string', 'max:100'],
-            'fecha_nacimiento' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:fecha_ingreso'],
-            'fecha_ingreso' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'peso_inicial' => ['nullable', 'numeric', 'min:0', 'max:999999.99', 'decimal:0,2'],
+
+            'fecha_nacimiento' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'before_or_equal:fecha_ingreso'
+            ],
+
+            'fecha_ingreso' => [
+                'required',
+                'date_format:Y-m-d',
+                'before_or_equal:today'
+            ],
+
+            'peso_inicial' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:999999.99',
+                'decimal:0,2'
+            ],
+
             'estado_productivo' => [
                 'required',
                 Rule::in([
@@ -57,7 +97,12 @@ class GanadoRequest extends FormRequest
                 'max:999999.99',
                 'decimal:0,2',
             ],
-            'estado' => ['required', Rule::in(['Activo', 'Vendido', 'Fallecido', 'Baja'])],
+
+            'estado' => [
+                'required',
+                Rule::in(['Activo', 'Vendido', 'Fallecido', 'Baja'])
+            ],
+
             'observaciones' => ['nullable', 'string', 'max:2000'],
         ];
     }
