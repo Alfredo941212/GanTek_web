@@ -26,9 +26,12 @@ class GanadoRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-    $this->merge([
-        'sexo' => 'Hembra',
-    ]);
+        if ($this->input('raza_catalogo') === '1' && $this->input('raza') === 'Otra raza') {
+            $this->merge(['raza_seleccion' => 'Otra raza', 'raza' => $this->input('raza_personalizada')]);
+        }
+        $this->merge([
+            'sexo' => 'Hembra',
+        ]);
     }
 
     /** @return array<string, mixed> */
@@ -58,7 +61,7 @@ class GanadoRequest extends FormRequest
             // Se conserva la validación aunque el campo ya no aparezca en pantalla.
             'sexo' => ['required', Rule::in(['Hembra'])],
 
-            'raza' => ['nullable', 'string', 'max:100'],
+            'raza' => [Rule::requiredIf($this->input('raza_catalogo') === '1' && $this->input('raza_seleccion') === 'Otra raza'), 'nullable', 'string', 'max:100'],
 
             'fecha_nacimiento' => [
                 'nullable',
