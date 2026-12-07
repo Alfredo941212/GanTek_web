@@ -147,23 +147,46 @@ class AuthController extends Controller
             ->withInput($request->only('email'));
     }
 
-    public function login(Request $request): RedirectResponse
+        public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
+        $validated = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'plan' => ['required', 'in:gratis,premium'],
+        ], [
+            'plan.required' => 'Elige Gratis o Premium para continuar.',
+            'plan.in' => 'Elige un plan válido.',
         ]);
+
+        $credentials = $request->only('email', 'password');
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
+            if ($validated['plan'] === 'premium') {
+                $request->session()->forget('url.intended');
+
+                if (app(\App\Services\PlanLimitsService::class)->isPremium($request->user())) {
+                    return to_route('dashboard');
+                }
+
+                if (! app(\App\Services\MercadoPagoSubscriptionService::class)->enabled()) {
+                    return to_route('subscription.show')->withErrors([
+                        'subscription' => 'Mercado Pago no está disponible en este momento.',
+                    ]);
+                }
+
+                return app(SubscriptionController::class)->start($request);
+            }
 
             return redirect()->intended(route('dashboard'));
         }
 
         return back()
             ->withErrors(['email' => 'Correo o contraseña incorrectos.'])
-            ->onlyInput('email');
+            ->onlyInput('email', 'plan');
     }
+
 
     public function logout(Request $request): RedirectResponse
     {

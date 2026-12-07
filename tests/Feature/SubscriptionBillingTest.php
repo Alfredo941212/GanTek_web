@@ -19,7 +19,7 @@ class SubscriptionBillingTest extends TestCase
         config([
             'services.mercado_pago.token' => 'test-token',
             'services.mercado_pago.webhook_secret' => 'test-secret',
-            'services.mercado_pago.monthly_price' => '199',
+            'services.mercado_pago.monthly_price' => '329',
         ]);
         $this->travelTo(now()->setDate(2027, 1, 5)->startOfDay());
         $user = User::factory()->create();
@@ -50,7 +50,7 @@ class SubscriptionBillingTest extends TestCase
             ]),
             'https://api.mercadopago.com/v1/payments/456' => Http::response([
                 'currency_id' => 'MXN',
-                'transaction_amount' => 199,
+                'transaction_amount' => 329,
                 'status' => 'approved',
             ]),
         ]);
@@ -58,6 +58,10 @@ class SubscriptionBillingTest extends TestCase
         $this->actingAs($user)->get(route('subscription.show'))
             ->assertOk()->assertSee('Suscribirme con Mercado Pago');
         $this->post(route('subscription.start'))->assertRedirectContains('mercadopago.com.mx');
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && $request->url() === 'https://api.mercadopago.com/preapproval'
+            && (float) $request['auto_recurring']['transaction_amount'] === 329.0);
+
         $subscription = app(MercadoPagoSubscriptionService::class)->subscription($user);
 
         $this->notify('subscription_preapproval', 'subscription123')->assertOk();

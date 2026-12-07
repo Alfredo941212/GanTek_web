@@ -351,6 +351,91 @@
         }
 
 
+        .plan-dialog {
+            position: relative;
+            margin: 24px auto;
+            width: min(720px, calc(100% - 32px));
+            padding: clamp(18px, 4vw, 34px);
+            border: 1px solid #d4ddd8;
+            border-radius: 18px;
+            background: #fff;
+            color: #26352e;
+        }
+
+        .plan-dialog h2 {
+            font-size: clamp(25px, 5vw, 38px);
+            font-weight: 800;
+            color: #185b45;
+        }
+
+        .login-plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .login-plans label,
+        .login-plans .btn-premium-checkout {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 18px;
+            border: 1px solid #d4ddd8;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .login-plans label:has(input:checked) {
+            border-color: #1d684d;
+            background: #edf6ee;
+        }
+
+        .login-plans input {
+            margin-top: 9px;
+            accent-color: #1d684d;
+        }
+
+        .login-plans strong {
+            display: block;
+            font-size: 24px;
+        }
+
+        .login-plans small {
+            display: block;
+        }
+
+        .plan-actions {
+            display: grid;
+            gap: 12px;
+        }
+
+        .plan-actions .login-button:disabled {
+            background: #68736d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .premium-payment {
+            margin-bottom: 18px;
+            padding: 14px;
+            border: 1px solid #d4ddd8;
+            border-radius: 9px;
+            background: #edf6ee;
+        }
+
+        .premium-payment h3 {
+            color: #185b45;
+            font-weight: 800;
+        }
+
+        .plan-back {
+            color: #1d684d;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
         /* =====================================================
            BOTÓN INICIAR SESIÓN
         ===================================================== */
@@ -585,7 +670,37 @@
              TARJETA DE LOGIN
         ================================================== -->
 
-        <div class="login-card">
+        @php
+            $requestedPlan = old('plan', request()->query('plan', session('login_plan')));
+            $selectedPlan = in_array($requestedPlan, ['gratis', 'premium'], true) ? $requestedPlan : null;
+        @endphp
+
+        <section @if ($selectedPlan) hidden @endif id="plan-dialog" class="plan-dialog" aria-labelledby="plan-title"
+            aria-describedby="plan-description">
+            <h2 id="plan-title">Elige un plan para continuar</h2>
+            <p id="plan-description">Selecciona Gratis o Premium para continuar.</p>
+            <fieldset class="login-plans" aria-labelledby="plan-title">
+                <label>
+                    <input type="radio" name="plan" form="login-form" value="gratis" @checked($selectedPlan === 'gratis')>
+                    <span><strong>Gratis</strong><b>$0 MXN</b><small>Hasta 10 animales, 2 lotes y 1 finca</small></span>
+                </label>
+                @if (app()->isLocal())
+                    <a class="btn-premium-checkout" href="https://mpago.la/2Q2EP4T">
+                        <span><strong>Premium</strong><b>$329 MXN al mes</b><small>Ir a Mercado Pago</small></span>
+                    </a>
+                @else
+                    <label>
+                        <input type="radio" name="plan" form="login-form" value="premium" @checked($selectedPlan === 'premium')>
+                        <span><strong>Premium</strong><b>${{ number_format((float) config('services.mercado_pago.monthly_price'), 2) }} MXN al mes</b><small>Ganado, lotes y fincas sin límite</small></span>
+                    </label>
+                @endif
+            </fieldset>
+            <div class="plan-actions">
+                <a class="plan-back" href="{{ route('inicio') }}">Volver al inicio</a>
+            </div>
+        </section>
+
+        <div class="login-card" id="login-card" @if (! $selectedPlan) hidden @endif>
 
 
             <!-- LOGO -->
@@ -656,15 +771,22 @@
 
             <!-- =================================================
                  FORMULARIO
-                 NO SE MODIFICÓ SU FUNCIONALIDAD
             ================================================== -->
 
             <form
+                id="login-form"
                 action="{{ route('login.process') }}"
                 method="POST">
 
                 @csrf
 
+
+                <section id="premium-payment-note" class="premium-payment" aria-labelledby="premium-payment-title"
+                    @if ($selectedPlan !== 'premium') hidden @endif>
+                    <h3 id="premium-payment-title">Método de pago</h3>
+                    <p><strong>Mercado Pago</strong> · ${{ number_format((float) config('services.mercado_pago.monthly_price'), 2) }} MXN al mes</p>
+                    <small>Si aún necesitas contratar Premium, podrás completar el pago después de iniciar sesión.</small>
+                </section>
 
                 <!-- CORREO -->
 
@@ -737,11 +859,17 @@
                     type="submit"
                     class="login-button">
 
-                    Iniciar sesión
+                    <span id="login-submit-label">{{ $selectedPlan === 'premium' ? 'Iniciar sesión e ir al pago' : 'Iniciar sesión' }}</span>
 
                 </button>
 
+
             </form>
+
+            <p class="register-text">
+                <button type="button" id="change-plan" class="plan-back">Cambiar plan</button>
+                · <a href="{{ route('inicio') }}">Volver al inicio</a>
+            </p>
 
 
             <!-- =================================================
@@ -752,7 +880,7 @@
 
                 ¿No tienes una cuenta?
 
-                <a href="{{ route('register') }}">
+                <a id="register-link" href="{{ route('register', ['plan' => $selectedPlan]) }}">
                     Regístrate
                 </a>
 
@@ -778,7 +906,7 @@
                 <!-- GOOGLE -->
 
                 <a
-                    href="{{ route('auth.google') }}"
+                    id="google-login" href="{{ route('auth.google', ['plan' => $selectedPlan]) }}"
                     class="social-button">
 
                     <svg viewBox="0 0 24 24">
@@ -812,6 +940,42 @@
 
     </div>
 
+    <script>
+        const loginCard = document.getElementById('login-card');
+        const loginForm = document.getElementById('login-form');
+        const planSelector = document.getElementById('plan-dialog');
+        const loginLinks = [
+            document.getElementById('google-login'),
+            document.getElementById('register-link'),
+        ].filter(Boolean);
+
+        planSelector.querySelectorAll('input[name="plan"]').forEach((option) => {
+            option.addEventListener('click', () => selectPlan(option.value));
+        });
+
+        function selectPlan(plan) {
+            const premiumSelected = plan === 'premium';
+            for (const link of loginLinks) {
+                const url = new URL(link.href);
+                url.searchParams.set('plan', plan);
+                link.href = url.href;
+            }
+
+            document.getElementById('login-submit-label').textContent = premiumSelected
+                ? 'Iniciar sesión e ir al pago'
+                : 'Iniciar sesión';
+            document.getElementById('premium-payment-note').hidden = !premiumSelected;
+            planSelector.hidden = true;
+            loginCard.hidden = false;
+            loginForm.elements.email.focus();
+        }
+
+        document.getElementById('change-plan').addEventListener('click', () => {
+            loginCard.hidden = true;
+            planSelector.hidden = false;
+            planSelector.querySelector('input[name="plan"]:checked')?.focus();
+        });
+    </script>
 </body>
 
 </html>

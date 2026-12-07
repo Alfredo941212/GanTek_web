@@ -89,20 +89,18 @@
             @endif
 
             @if ($enabled && $subscription->provider_id)
-                <details>
-                    <summary>Gestionar suscripción</summary>
-                    <form method="POST" action="{{ route('subscription.cancel') }}">
-                        @csrf
-                        <input type="hidden" name="subscription_id" value="{{ $subscription->id }}">
-                        @if ($hasAccess)
-                            <p>Si cancelas la renovación, conservarás la vigencia del plan hasta el {{ $paidUntil->locale('es')->isoFormat('D [de] MMMM [de] YYYY [a las] HH:mm') }}.</p>
-                        @else
-                            <p>Si cancelas la renovación, se detendrán los cobros futuros de esta suscripción.</p>
-                        @endif
-                        <a class="btn" href="{{ route('subscription.show') }}">Mantener suscripción</a>
-                        <button class="btn danger" type="submit">Confirmar cancelación</button>
-                    </form>
-                </details>
+                <form method="POST" action="{{ route('subscription.cancel') }}"
+                    data-confirm-title="¿Cancelar la renovación de Premium?"
+                    data-confirm-name="GanTek Premium"
+                    data-confirm-message="{{ $hasAccess
+                        ? 'Tu acceso Premium continúa hasta el '.$paidUntil->locale('es')->isoFormat('D [de] MMMM [de] YYYY [a las] HH:mm').'. Después pasarás al plan Gratis.'
+                        : 'Se detendrán los cobros futuros de esta suscripción.' }}"
+                    data-confirm-cancel-label="Mantener Premium"
+                    data-confirm-label="Confirmar cancelación">
+                    @csrf
+                    <input type="hidden" name="subscription_id" value="{{ $subscription->id }}">
+                    <button class="btn danger" type="submit">Cancelar renovación</button>
+                </form>
             @endif
         @endif
     </section>

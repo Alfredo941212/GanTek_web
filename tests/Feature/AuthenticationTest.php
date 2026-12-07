@@ -18,19 +18,44 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create(['password' => 'TestPassword123!']);
         $this->get(route('login'))->assertOk();
-        $this->post(route('login.process'), ['email' => $user->email, 'password' => 'TestPassword123!'])->assertRedirect(route('dashboard'));
+        $this->post(route('login.process'), ['email' => $user->email, 'password' => 'TestPassword123!', 'plan' => 'gratis'])->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
         $this->post(route('logout'))->assertRedirect(route('login'));
         $this->assertGuest();
+    }
+
+    public function test_password_login_requires_explicit_plan_selection(): void
+    {
+        $user = User::factory()->create(['password' => 'TestPassword123!']);
+
+        $this->post(route('login.process'), [
+            'email' => $user->email,
+            'password' => 'TestPassword123!',
+        ])->assertSessionHasErrors('plan');
+
+        $this->assertGuest();
+    }
+
+    public function test_selecting_premium_at_login_opens_plan_and_payments(): void
+    {
+        $user = User::factory()->create(['password' => 'TestPassword123!']);
+
+        $this->post(route('login.process'), [
+            'email' => $user->email,
+            'password' => 'TestPassword123!',
+            'plan' => 'premium',
+        ])->assertRedirect(route('subscription.show'));
+
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_invalid_credentials_are_visible_and_login_is_rate_limited(): void
     {
         $email = 'bad@example.test';
         for ($attempt = 0; $attempt < 5; $attempt++) {
-            $this->followingRedirects()->from(route('login'))->post(route('login.process'), ['email' => $email, 'password' => 'incorrect'])->assertOk()->assertSee('Correo o contraseña incorrectos.');
+            $this->followingRedirects()->from(route('login'))->post(route('login.process'), ['email' => $email, 'password' => 'incorrect', 'plan' => 'gratis'])->assertOk()->assertSee('Correo o contraseña incorrectos.');
         }
-        $this->post(route('login.process'), ['email' => $email, 'password' => 'incorrect'])->assertStatus(429);
+        $this->post(route('login.process'), ['email' => $email, 'password' => 'incorrect', 'plan' => 'gratis'])->assertStatus(429);
     }
 
     public function test_social_login_does_not_overwrite_existing_password_or_grant_catalog_access(): void
