@@ -11,10 +11,10 @@
 <div class="panel table-scroll" tabindex="0" role="region" aria-label="Tabla de registros">
 <p class="table-guide">Desliza la tabla hacia los lados para ver todos los datos y las acciones.</p>
 <table>
-    <thead><tr><th>Arete</th><th>Nombre</th><th>Sexo</th><th>Finca / lote</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <thead><tr><th>Arete</th><th>Nombre</th><th>Finca / lote</th><th>Estado</th><th>Acciones</th></tr></thead>
     <tbody>
     @forelse($ganado as $item)
-        <tr><td>{{ $item->arete_siniiga }}</td><td>{{ $item->nombre ?? '—' }}</td><td>{{ $item->sexo }}</td><td>{{ $item->lote->finca->nombre.' / '.$item->lote->nombre }}</td><td><span @class(['badge', 'inactive' => $item->estado !== 'Activo'])>{{ $item->estado }}</span></td>
+        <tr><td>{{ $item->arete_siniiga }}</td><td>{{ $item->nombre ?? '—' }}</td><td>{{ $item->lote->finca->nombre.' / '.$item->lote->nombre }}</td><td><span @class(['badge', 'inactive' => $item->estado !== 'Activo'])>{{ $item->estado }}</span></td>
             <td><div class="actions">
                 <a href="{{ route('ganado.show', $item) }}">Historial</a>
                 <a href="{{ route('ganado.edit', $item) }}">Editar</a>
