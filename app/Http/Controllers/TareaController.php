@@ -32,15 +32,16 @@ class TareaController extends Controller
                 ->where('estado', 'vencida')->count(),
 
             'prioridad_alta' => (clone $consulta)
-                ->where('estado', 'pendiente')
+                ->whereIn('estado', ['pendiente', 'vencida'])
                 ->where('prioridad', 'alta')->count(),
 
             'automaticas' => (clone $consulta)
                 ->where('creada_por_ia', true)->count(),
         ];
 
-        // Paginación de cinco tareas
+        // Las actividades pendientes aparecen antes del historial.
         $tareas = $consulta
+            ->orderByRaw("CASE WHEN estado = 'pendiente' THEN 0 WHEN estado = 'vencida' THEN 1 ELSE 2 END")
             ->orderBy('fecha')
             ->orderBy('hora')
             ->orderBy('id')

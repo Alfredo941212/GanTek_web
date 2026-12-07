@@ -7,7 +7,7 @@
 @include('partials.field', ['name' => 'telefono', 'label' => 'Teléfono', 'type' => 'tel', 'required' => false, 'value' => $registro?->telefono ?? ''])
 @include('partials.field', ['name' => 'correo', 'label' => 'Correo', 'type' => 'email', 'required' => false, 'value' => $registro?->correo ?? ''])
 @include('partials.field', ['name' => 'especialidad', 'label' => 'Especialidad', 'type' => 'text', 'required' => false, 'value' => $registro?->especialidad ?? ''])
-@include('partials.field', ['name' => 'estado', 'label' => 'Estado', 'type' => 'select', 'required' => true, 'value' => $registro?->estado ?? '', 'options' => ['Activo' => 'Activo', 'Inactivo' => 'Inactivo']])
+@include('partials.field', ['name' => 'estado', 'label' => 'Estado', 'type' => 'select', 'required' => true, 'value' => $registro?->estado ?? 'Activo', 'options' => ['Activo' => 'Activo', 'Inactivo' => 'Inactivo']])
 @include('partials.field', ['name' => 'observaciones', 'label' => 'Observaciones', 'type' => 'textarea', 'required' => false, 'value' => $registro?->observaciones ?? ''])
 </div>
 <div class="form-actions"><button class="btn primary" type="submit">{{ $registro ? 'Guardar cambios' : 'Guardar registro' }}</button>

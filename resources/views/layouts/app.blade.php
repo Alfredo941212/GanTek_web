@@ -137,7 +137,18 @@
                         </div>
                     @endif
                 @endforeach
-                @if ($errors->any())
+                @if ($errors->has('plan'))
+                    <div class="plan-limit-alert" role="alert" tabindex="-1">
+                        <div class="plan-limit-mark" aria-hidden="true">✦</div>
+                        <div>
+                            <strong>Tu finca sigue creciendo</strong>
+                            <p>{{ $errors->first('plan') }}</p>
+                            <p>Tus registros actuales están seguros. Con Premium puedes seguir agregando ganado, lotes y fincas sin límite.</p>
+                            <a class="btn primary" href="{{ route('subscription.show') }}">Conocer Premium y continuar →</a>
+                        </div>
+                    </div>
+                @endif
+                @if ($errors->any() && ! $errors->has('plan'))
                     <div class="alert error validation-summary" role="alert" tabindex="-1"><strong>Revisa los
                             datos
                             del formulario</strong>
@@ -158,6 +169,36 @@
             </footer>
         </div>
     </div>
+    @auth
+    <details class="agenda-shortcut">
+        <summary aria-label="Abrir agenda: {{ $agendaPrioritarias }} próximas tareas de prioridad alta">
+            <span class="agenda-shortcut-icon" aria-hidden="true">{{ today()->format('d') }}</span>
+            <span>Agenda</span>
+            @if($agendaPrioritarias > 0)<span class="agenda-shortcut-count" aria-hidden="true">{{ $agendaPrioritarias }}</span>@endif
+        </summary>
+        <div class="agenda-shortcut-panel">
+            <div class="agenda-shortcut-heading">
+                <div><strong>Próximas actividades</strong><small>Desde hoy · {{ today()->format('d/m/Y') }}</small></div>
+                <button type="button" class="agenda-shortcut-close" aria-label="Cerrar agenda rápida" data-close-agenda>×</button>
+            </div>
+            <div class="agenda-shortcut-summary">{{ $agendaPrioritarias }} {{ $agendaPrioritarias === 1 ? 'tarea próxima de prioridad alta' : 'tareas próximas de prioridad alta' }}</div>
+            <ul>
+                @forelse($agendaProximas as $proxima)
+                    <li>
+                        <span><strong>{{ $proxima->titulo }}</strong><small>{{ $proxima->fecha->isToday() ? 'Hoy' : ($proxima->fecha->isTomorrow() ? 'Mañana' : $proxima->fecha->format('d/m/Y')) }}@if($proxima->hora) · {{ substr($proxima->hora, 0, 5) }}@endif</small></span>
+                        <em class="agenda-prioridad-{{ $proxima->prioridad }}">{{ ucfirst($proxima->prioridad) }}</em>
+                    </li>
+                @empty
+                    <li class="agenda-empty">No tienes actividades próximas programadas.</li>
+                @endforelse
+            </ul>
+            @if($agendaVencidas > 0)
+                <p class="agenda-overdue">{{ $agendaVencidas }} {{ $agendaVencidas === 1 ? 'tarea vencida' : 'tareas vencidas' }} por revisar</p>
+            @endif
+            <a href="{{ route('agenda.index') }}">Abrir agenda completa →</a>
+        </div>
+    </details>
+    @endauth
     <dialog id="confirm-dialog" aria-labelledby="confirm-title"
         aria-describedby="confirm-record confirm-description">
         <div class="dialog-heading"><span class="dialog-symbol" aria-hidden="true">!</span><button type="button"

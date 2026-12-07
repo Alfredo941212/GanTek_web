@@ -9,18 +9,12 @@
 
     <div class="dashboard-page">
 
-        @if (session('success'))
-            <div class="alert success">
-                {{ session('success') }}
-            </div>
-        @endif
-
         <div class="stats-grid">
 
             <div class="stat-card">
                 <span>Pendientes</span>
                 <strong>
-                    {{ $tareas->where('estado', 'pendiente')->count() }}
+                    {{ $estadisticas['pendientes'] }}
                 </strong>
                 <small>Actividades por realizar</small>
             </div>
@@ -28,7 +22,7 @@
             <div class="stat-card">
                 <span>Completadas</span>
                 <strong>
-                    {{ $tareas->where('estado', 'completada')->count() }}
+                    {{ $estadisticas['completadas'] }}
                 </strong>
                 <small>Tareas finalizadas</small>
             </div>
@@ -36,7 +30,7 @@
             <div class="stat-card">
                 <span>Vencidas</span>
                 <strong>
-                    {{ $tareas->where('estado', 'vencida')->count() }}
+                    {{ $estadisticas['vencidas'] }}
                 </strong>
                 <small>Actividades fuera de fecha</small>
             </div>
@@ -44,7 +38,7 @@
             <div class="stat-card">
                 <span>Prioridad alta</span>
                 <strong>
-                    {{ $tareas->where('estado', 'pendiente')->where('prioridad', 'alta')->count() }}
+                    {{ $estadisticas['prioridad_alta'] }}
                 </strong>
                 <small>Requieren atención</small>
             </div>
@@ -52,16 +46,16 @@
             <div class="stat-card">
                 <span>Automática</span>
                 <strong>
-                    {{ $tareas->where('creada_por_ia', true)->count() }}
+                    {{ $estadisticas['automaticas'] }}
                 </strong>
                 <small>Tareas automáticas</small>
             </div>
 
         </div>
 
-        <div class="two-columns">
+        <div class="two-columns agenda-columns">
 
-            <section class="panel">
+            <section class="panel agenda-create">
 
                 <h2>Nueva tarea</h2>
 
@@ -71,7 +65,7 @@
                     <div class="form-group">
                         <label for="titulo">Título</label>
 
-                        <input type="text" id="titulo" name="titulo" value="{{ old('titulo') }}" required>
+                        <input type="text" id="titulo" name="titulo" value="{{ old('titulo') }}" placeholder="Ej. Revisar el ganado" required>
 
                         @error('titulo')
                             <small class="error-text">
@@ -90,11 +84,11 @@
                         <label for="tipo">Tipo</label>
 
                         <select id="tipo" name="tipo" required>
-                            <option value="general">General</option>
-                            <option value="ordenio">Ordeña</option>
-                            <option value="vacunacion">Vacunación</option>
-                            <option value="veterinaria">Veterinaria</option>
-                            <option value="produccion">Producción</option>
+                            <option value="general" @selected(old('tipo', 'general') === 'general')>General</option>
+                            <option value="ordenio" @selected(old('tipo') === 'ordenio')>Ordeña</option>
+                            <option value="vacunacion" @selected(old('tipo') === 'vacunacion')>Vacunación</option>
+                            <option value="veterinaria" @selected(old('tipo') === 'veterinaria')>Veterinaria</option>
+                            <option value="produccion" @selected(old('tipo') === 'produccion')>Producción</option>
                         </select>
                     </div>
 
@@ -116,19 +110,21 @@
                         <label for="prioridad">Prioridad</label>
 
                         <select id="prioridad" name="prioridad" required>
-                            <option value="baja">Baja</option>
-                            <option value="media" selected>Media</option>
-                            <option value="alta">Alta</option>
+                            <option value="baja" @selected(old('prioridad') === 'baja')>Baja</option>
+                            <option value="media" @selected(old('prioridad', 'media') === 'media')>Media</option>
+                            <option value="alta" @selected(old('prioridad') === 'alta')>Alta</option>
                         </select>
                     </div>
 
                     <div class="form-group">
 
                         <label>
-                            <input type="checkbox" name="recordatorio" value="1" checked>
+                            <input type="hidden" name="recordatorio" value="0">
+                            <input type="checkbox" name="recordatorio" value="1" @checked(old('recordatorio', true))>
 
                             Activar recordatorio
                         </label>
+                        <small>Consulta tus tareas en el acceso rápido de la agenda; no se envían notificaciones externas.</small>
 
                     </div>
 
@@ -141,9 +137,10 @@
             </section>
 
 
-            <section class="panel">
+            <section class="panel agenda-list">
 
-                <h2>Agenda</h2>
+                <h2>Próximas actividades</h2>
+                <p>Primero aparecen las tareas pendientes por fecha; después, las vencidas y el historial.</p>
 
                 @forelse($tareas as $tarea)
                     <div class="agenda-task agenda-{{ $tarea->prioridad }} {{ $tarea->estado }}">
@@ -200,7 +197,7 @@
 
                         </div>
 
-                        @if ($tarea->estado === 'pendiente')
+                        @if (in_array($tarea->estado, ['pendiente', 'vencida']))
                             <div class="agenda-actions">
 
                                 <form method="POST" action="{{ route('agenda.completar', $tarea) }}">
@@ -308,8 +305,6 @@
                         @endif
                     </div>
                 @endif
-
-            </section>
 
             </section>
 

@@ -120,4 +120,48 @@ function linkDates(sourceName, targetName, attribute) {
 }
 linkDates('fecha_aplicacion', 'proxima_aplicacion', 'min');
 linkDates('fecha_ingreso', 'fecha_nacimiento', 'max');
-document.querySelector('.validation-summary')?.focus();
+
+const agendaShortcut = document.querySelector('.agenda-shortcut');
+if (agendaShortcut) {
+    const agendaButton = agendaShortcut.querySelector('summary');
+    agendaShortcut.querySelector('[data-close-agenda]').addEventListener('click', () => {
+        agendaShortcut.open = false;
+        agendaButton.focus();
+    });
+    document.addEventListener('click', event => {
+        if (agendaShortcut.open && !agendaShortcut.contains(event.target)) agendaShortcut.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && agendaShortcut.open) {
+            agendaShortcut.open = false;
+            agendaButton.focus();
+        }
+    });
+}
+
+const vacuna = document.getElementById('vacuna_id');
+const fechaAplicacion = document.getElementById('fecha_aplicacion');
+const proximaAplicacion = document.getElementById('proxima_aplicacion');
+const dosisAplicada = document.getElementById('dosis');
+if (vacuna && fechaAplicacion && proximaAplicacion && dosisAplicada) {
+    const calcularProximaAplicacion = (limpiarSinIntervalo = false) => {
+        const intervalo = Number(vacuna.selectedOptions[0]?.dataset.intervalo);
+        if (!fechaAplicacion.value || !Number.isInteger(intervalo) || intervalo < 1) {
+            if (limpiarSinIntervalo) proximaAplicacion.value = '';
+            return;
+        }
+        const fecha = new Date(`${fechaAplicacion.value}T00:00:00Z`);
+        if (Number.isNaN(fecha.getTime())) {
+            proximaAplicacion.value = '';
+            return;
+        }
+        fecha.setUTCDate(fecha.getUTCDate() + intervalo);
+        proximaAplicacion.value = fecha.toISOString().slice(0, 10);
+    };
+    vacuna.addEventListener('change', () => {
+        dosisAplicada.value = vacuna.selectedOptions[0]?.dataset.dosis || '';
+        calcularProximaAplicacion(true);
+    });
+    fechaAplicacion.addEventListener('change', () => calcularProximaAplicacion());
+}
+document.querySelector('.plan-limit-alert, .validation-summary')?.focus();
