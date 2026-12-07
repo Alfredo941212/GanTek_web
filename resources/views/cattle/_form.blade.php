@@ -38,13 +38,7 @@
     {{-- El sexo se establece automáticamente como Hembra --}}
     <input type="hidden" name="sexo" value="Hembra">
 
-    @include('partials.field', [
-        'name' => 'raza',
-        'label' => 'Raza',
-        'type' => 'text',
-        'required' => false,
-        'value' => $registro?->raza ?? '',
-    ])
+    @include('cattle._raza', ['razaActual' => $registro?->raza])
 
     @include('partials.field', [
         'name' => 'fecha_nacimiento',

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FincaController;
 use App\Http\Controllers\Api\GanadoController;
+use App\Http\Controllers\Api\RazaController;
 use App\Http\Controllers\Api\GrupoOrdenioController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\RegistroOrdenioController;
@@ -32,6 +33,8 @@ use App\Http\Controllers\Api\AnalisisProduccionController;
 */
 
 Route::post('/webhooks/mercado-pago', [SubscriptionController::class, 'webhook']);
+
+Route::get('/razas', [RazaController::class, 'index'])->middleware('throttle:60,1')->name('api.razas');
 
 Route::prefix('ubicaciones')
     ->name('api.ubicaciones.')
