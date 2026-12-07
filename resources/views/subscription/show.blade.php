@@ -36,7 +36,7 @@
                     <p class="plan-payment-note">Suscripción mensual con renovación automática. Puedes cancelar la renovación desde Plan y pagos. Premium se activa al confirmarse el pago.</p>
                     <form method="POST" action="{{ route('subscription.start') }}">
                         @csrf
-                        <button class="btn primary plan-checkout" type="submit">Continuar con Mercado Pago →</button>
+                        <button class="btn primary plan-checkout" type="submit">Continuar con el Pago →</button>
                     </form>
                 @else
                     <button class="btn plan-checkout" type="button" disabled>Pago temporalmente no disponible</button>
