@@ -30,6 +30,23 @@ class ReporteProduccionExport implements FromArray, WithHeadings, WithTitle
 
         $filas = [];
 
+        foreach ([
+            'Usuario' => $this->textoSeguro($this->user->name),
+            'Fecha de emisión' => now()->format('d/m/Y H:i'),
+            'Periodo desde' => $this->desde,
+            'Periodo hasta' => $this->hasta,
+            'Días del periodo' => (string) $resumen['dias'],
+            'Días con sesiones finalizadas' => (string) $resumen['dias_con_produccion'],
+            'Criterio' => 'Solo días registrados; la meta es actual y el ingreso estimado no incluye costos.',
+            'Precios históricos' => $resumen['faltan_precios'] ? 'Faltan precios en uno o más días registrados.' : 'Sin precios faltantes en días registrados.',
+        ] as $etiqueta => $valor) {
+            $filas[] = [
+                'tipo' => 'Información', 'fecha_o_grupo' => $etiqueta, 'litros' => '', 'meta' => '',
+                'cumplimiento' => '', 'precio_litro' => '', 'ingreso_estimado' => '', 'diferencia' => '',
+                'impacto_estimado' => '', 'sesiones' => '', 'estado' => $valor,
+            ];
+        }
+
         /*
         |--------------------------------------------------------------------------
         | Resumen general
@@ -53,7 +70,7 @@ class ReporteProduccionExport implements FromArray, WithHeadings, WithTitle
         $filas[] = [
             'tipo' => 'Resumen',
             'fecha_o_grupo' => 'Promedio diario',
-            'litros' => $resumen['promedio'],
+            'litros' => $resumen['promedio'] ?? 'Sin datos',
             'meta' => '',
             'cumplimiento' => '',
             'precio_litro' => '',
@@ -83,7 +100,7 @@ class ReporteProduccionExport implements FromArray, WithHeadings, WithTitle
             'fecha_o_grupo' => 'Cumplimiento general',
             'litros' => '',
             'meta' => '',
-            'cumplimiento' => $resumen['cumplimiento'],
+            'cumplimiento' => $resumen['cumplimiento'] ?? 'Sin datos',
             'precio_litro' => '',
             'ingreso_estimado' => '',
             'diferencia' => '',
@@ -98,10 +115,10 @@ class ReporteProduccionExport implements FromArray, WithHeadings, WithTitle
             'litros' => '',
             'meta' => '',
             'cumplimiento' => '',
-            'precio_litro' => $resumen['precio_actual'],
-            'ingreso_estimado' => $resumen['ingreso_estimado'],
-            'diferencia' => $resumen['diferencia_litros'],
-            'impacto_estimado' => $resumen['impacto_estimado'],
+            'precio_litro' => $resumen['precio_actual'] ?? 'Sin precio',
+            'ingreso_estimado' => $resumen['ingreso_estimado'] ?? 'No disponible',
+            'diferencia' => $resumen['diferencia_litros'] ?? 'Sin datos',
+            'impacto_estimado' => $resumen['impacto_estimado'] ?? 'No disponible',
             'sesiones' => $resumen['sesiones'],
             'estado' => $resumen['estado'],
         ];
@@ -119,10 +136,10 @@ class ReporteProduccionExport implements FromArray, WithHeadings, WithTitle
                 'litros' => $registro['litros'],
                 'meta' => $registro['meta'],
                 'cumplimiento' => $registro['cumplimiento'],
-                'precio_litro' => $registro['precio_litro'],
-                'ingreso_estimado' => $registro['ingreso_estimado'],
+                'precio_litro' => $registro['precio_litro'] ?? 'Sin precio',
+                'ingreso_estimado' => $registro['ingreso_estimado'] ?? 'No disponible',
                 'diferencia' => $registro['diferencia'],
-                'impacto_estimado' => $registro['impacto_estimado'],
+                'impacto_estimado' => $registro['impacto_estimado'] ?? 'No disponible',
                 'sesiones' => $registro['sesiones'],
                 'estado' => '',
             ];
@@ -137,7 +154,7 @@ class ReporteProduccionExport implements FromArray, WithHeadings, WithTitle
         foreach ($resumen['grupos'] as $registro) {
             $filas[] = [
                 'tipo' => 'Producción por grupo',
-                'fecha_o_grupo' => $registro['grupo'],
+                'fecha_o_grupo' => $this->textoSeguro($registro['grupo']),
                 'litros' => $registro['litros'],
                 'meta' => '',
                 'cumplimiento' => '',
@@ -173,5 +190,10 @@ class ReporteProduccionExport implements FromArray, WithHeadings, WithTitle
     public function title(): string
     {
         return 'Producción';
+    }
+
+    private function textoSeguro(string $valor): string
+    {
+        return preg_match('/^[\s]*[=+@\-]/u', $valor) ? "'".$valor : $valor;
     }
 }

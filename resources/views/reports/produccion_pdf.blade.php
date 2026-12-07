@@ -128,6 +128,8 @@
         <strong>Usuario:</strong>
         {{ $usuario->name ?? 'Usuario GanTek' }}
         <br>
+        <strong>Fecha de emisión:</strong> {{ now()->format('d/m/Y H:i') }}
+        <br>
 
         <strong>Periodo:</strong>
         {{ ucfirst($periodo) }}
@@ -156,7 +158,7 @@
             Promedio diario
 
             <strong>
-                {{ number_format($resumen['promedio'], 2) }} L
+                {{ $resumen['promedio'] !== null ? number_format($resumen['promedio'], 2).' L' : 'Sin datos' }}
             </strong>
         </div>
 
@@ -181,7 +183,7 @@
         </div>
 
         <div class="card">
-            Días con producción
+            Días con registros finalizados
 
             <strong>
                 {{ $resumen['dias_con_produccion'] }}
@@ -216,7 +218,7 @@
             Precio actual
 
             <strong>
-                ${{ number_format($resumen['precio_actual'], 2) }}
+                {{ $resumen['precio_actual'] !== null ? '$'.number_format($resumen['precio_actual'], 2) : 'Sin precio' }}
             </strong>
         </div>
 
@@ -224,7 +226,7 @@
             Ingreso estimado
 
             <strong>
-                ${{ number_format($resumen['ingreso_estimado'], 2) }}
+                {{ $resumen['ingreso_estimado'] !== null ? '$'.number_format($resumen['ingreso_estimado'], 2) : 'No disponible' }}
             </strong>
         </div>
 
@@ -276,7 +278,7 @@
 
             <br>
 
-            <strong>Impacto económico estimado:</strong>
+            <strong>Diferencia económica estimada contra meta:</strong>
 
             @if ($resumen['impacto_estimado'] !== null)
 
@@ -285,6 +287,8 @@
                     ${{ number_format($resumen['impacto_estimado'], 2) }}
                 </span>
 
+            @else
+                No disponible: falta precio histórico.
             @endif
 
         @endif
@@ -333,16 +337,15 @@
                     </td>
 
                     <td>
-                        ${{ number_format($registro['precio_litro'], 2) }}
+                        {{ $registro['precio_litro'] !== null ? '$'.number_format($registro['precio_litro'], 2) : 'Sin precio' }}
                     </td>
 
                     <td>
-                        ${{ number_format($registro['ingreso_estimado'], 2) }}
+                        {{ $registro['ingreso_estimado'] !== null ? '$'.number_format($registro['ingreso_estimado'], 2) : 'No disponible' }}
                     </td>
 
-                    <td class="{{ $registro['impacto_estimado'] < 0 ? 'negativo' : 'positivo' }}">
-                        {{ $registro['impacto_estimado'] > 0 ? '+' : '' }}
-                        ${{ number_format($registro['impacto_estimado'], 2) }}
+                    <td>
+                        {{ $registro['impacto_estimado'] !== null ? '$'.number_format($registro['impacto_estimado'], 2) : 'No disponible' }}
                     </td>
 
                     <td>
@@ -414,6 +417,10 @@
     </table>
 
     <div class="footer">
+
+        Solo se incluyen días con sesiones finalizadas. Los días sin registros no equivalen a cero; un día registrado puede tener ordeñas pendientes.
+        La meta utilizada es la actual. El ingreso supone la venta de toda la leche al precio histórico, sin descontar costos; no es ganancia.
+        <br>
 
         Reporte generado por GanTek el
         {{ now()->format('d/m/Y H:i') }}.
