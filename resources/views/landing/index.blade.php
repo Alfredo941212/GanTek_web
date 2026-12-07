@@ -68,7 +68,7 @@
                         <li>Ganado, lotes y fincas sin límite</li>
                         <li>Control de producción y reportes</li>
                     </ul>
-<a class="btn" href="{{ app()->isLocal() ? 'https://mpago.la/2Q2EP4T' : (auth()->check() ? route('subscription.show') : route('login', ['plan' => 'premium'])) }}">Elegir Premium</a>                </article>
+<a class="btn" href="{{ app(\App\Services\MercadoPagoSubscriptionService::class)->publicCheckoutUrl() ?? (app()->isLocal() ? 'https://mpago.la/2Q2EP4T' : null) ?? (auth()->check() ? route('subscription.show') : route('login', ['plan' => 'premium'])) }}">Elegir Premium</a>                </article>
             </div>
         </section>
         <section id="funciones" class="wrap section">

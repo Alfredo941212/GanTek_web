@@ -684,8 +684,8 @@
                     <input type="radio" name="plan" form="login-form" value="gratis" @checked($selectedPlan === 'gratis')>
                     <span><strong>Gratis</strong><b>$0 MXN</b><small>Hasta 10 animales, 2 lotes y 1 finca</small></span>
                 </label>
-                @if (app()->isLocal())
-                    <a class="btn-premium-checkout" href="https://mpago.la/2Q2EP4T">
+                @if ($checkoutUrl = app(\App\Services\MercadoPagoSubscriptionService::class)->publicCheckoutUrl() ?? (app()->isLocal() ? 'https://mpago.la/2Q2EP4T' : null))
+                    <a class="btn-premium-checkout" href="{{ $checkoutUrl }}">
                         <span><strong>Premium</strong><b>$329 MXN al mes</b><small>Ir a Mercado Pago</small></span>
                     </a>
                 @else

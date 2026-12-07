@@ -22,6 +22,89 @@ class MercadoPagoSubscriptionService
             && preg_match('/^[1-9][0-9]{0,5}(\.[0-9]{1,2})?$/D', (string) config('services.mercado_pago.monthly_price')) === 1;
     }
 
+    public function publicCheckoutUrl(): ?string
+    {
+        $plan = config('services.mercado_pago.public_plan_id');
+
+        return $this->enabled() && is_string($plan) && ctype_alnum($plan)
+            ? 'https://www.mercadopago.com.mx/subscriptions/checkout?preapproval_plan_id='.$plan
+            : null;
+    }
+
+    public function linkPublicPlan(User $user): bool
+    {
+        if (! $this->publicCheckoutUrl()) {
+            return false;
+        }
+
+        $plan = config('services.mercado_pago.public_plan_id');
+        $amount = (int) round((float) config('services.mercado_pago.monthly_price') * 100);
+        $response = $this->client()->get('/preapproval/search', [
+            'payer_email' => $user->email,
+            'preapproval_plan_id' => $plan,
+            'status' => 'authorized',
+        ])->throw()->json();
+
+        $matches = collect($response['results'] ?? [])->filter(fn (array $item): bool =>
+            ($item['preapproval_plan_id'] ?? null) === $plan
+            && ($item['status'] ?? null) === 'authorized'
+            && data_get($item, 'auto_recurring.currency_id') === 'MXN'
+            && (int) round((float) data_get($item, 'auto_recurring.transaction_amount') * 100) === $amount
+        );
+
+        if ($matches->count() !== 1 || (int) data_get($response, 'paging.total', 1) !== 1) {
+            return false;
+        }
+
+        $id = $matches->first()['id'] ?? null;
+        if (! is_string($id) || ! ctype_alnum($id)) {
+            return false;
+        }
+
+        $linked = DB::transaction(function () use ($user, $id, $amount): bool {
+            $account = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if ($account->email !== $user->email) {
+                return false;
+            }
+
+            $existing = $this->subscriptions()->where('provider_id', $id)->first();
+            if ($existing) {
+                return (int) $existing->user_id === (int) $user->id;
+            }
+
+            $current = $this->subscription($user);
+            if ($current && ($current->status !== 'cancelled' || $this->paidUntil($current->id)?->isFuture())) {
+                return false;
+            }
+
+            return $this->subscriptions()->insertOrIgnore([
+                'user_id' => $user->id,
+                'provider_id' => $id,
+                'reference' => (string) Str::uuid(),
+                'amount_cents' => $amount,
+                'status' => 'authorized',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]) === 1;
+        });
+
+        if (! $linked) {
+            return false;
+        }
+
+        $invoices = $this->client()->get('/authorized_payments/search', [
+            'preapproval_id' => $id,
+        ])->throw()->json('results', []);
+
+        foreach ($invoices as $invoice) {
+            if (($invoice['preapproval_id'] ?? null) === $id && ctype_digit((string) ($invoice['id'] ?? ''))) {
+                $this->sync('subscription_authorized_payment', (string) $invoice['id']);
+            }
+        }
+
+        return true;
+    }
+
     public function subscription(User $user): ?stdClass
     {
         return $this->subscriptions()->where('user_id', $user->id)->latest('id')->first();
@@ -217,13 +300,20 @@ class MercadoPagoSubscriptionService
         $reference = $remote['external_reference'] ?? null;
         $id = $remote['id'] ?? null;
 
-        if (! is_string($reference) || ! is_string($id) || ! ctype_alnum($id)
+        if (! is_string($id) || ! ctype_alnum($id)
             || ($expectedReference !== null && $expectedReference !== $reference)) {
             return;
         }
 
-        $this->subscriptions()->where('reference', $reference)
-            ->where(fn (Builder $query) => $query->whereNull('provider_id')->orWhere('provider_id', $id))
+        $this->subscriptions()
+            ->where(function (Builder $query) use ($id, $reference): void {
+                $query->where('provider_id', $id);
+
+                if (is_string($reference) && $reference !== '') {
+                    $query->orWhere(fn (Builder $candidate) => $candidate
+                        ->whereNull('provider_id')->where('reference', $reference));
+                }
+            })
             ->where('status', '!=', 'cancelled')
             ->update([
                 'provider_id' => $id,

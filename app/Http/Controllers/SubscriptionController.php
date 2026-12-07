@@ -11,6 +11,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class SubscriptionController extends Controller
@@ -39,6 +42,7 @@ class SubscriptionController extends Controller
 
         return view('subscription.show', [
             'enabled' => $this->billing->enabled(),
+            'publicCheckoutUrl' => $this->billing->publicCheckoutUrl(),
             'subscription' => $subscription,
             'status' => $status,
             'price' => $price,
@@ -49,6 +53,45 @@ class SubscriptionController extends Controller
                 ? Carbon::parse($subscription->next_charge_at, 'UTC')->timezone(config('app.timezone'))
                 : null,
         ]);
+    }
+
+    public function sendPublicPlanLink(Request $request): RedirectResponse
+    {
+        abort_unless($this->billing->publicCheckoutUrl(), 404);
+
+        $user = $request->user();
+        $link = URL::temporarySignedRoute('subscription.link-public', now()->addMinutes(30), [
+            'account' => $user->id,
+            'email_hash' => hash('sha256', $user->email),
+        ]);
+
+        Mail::raw("Abre este enlace con tu sesión de GanTek para vincular GanTek Premium:\n".$link,
+            fn ($message) => $message->to($user->email)->subject('Vincula tu suscripción de GanTek'));
+
+        return to_route('subscription.show')->with('success', 'Enviamos un enlace de vinculación a tu correo.');
+    }
+
+    public function linkPublicPlan(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless((string) $user->id === $request->query('account')
+            && hash('sha256', $user->email) === $request->query('email_hash'), 403);
+
+        try {
+            $linked = $this->billing->linkPublicPlan($user);
+        } catch (ConnectionException|RequestException|RuntimeException $error) {
+            report($error);
+
+            return to_route('subscription.show')->withErrors([
+                'subscription' => 'No pudimos verificar la suscripción. Inténtalo de nuevo.',
+            ]);
+        }
+
+        return $linked
+            ? to_route('subscription.show')->with('success', 'Suscripción vinculada. Premium se activa al confirmar el pago.')
+            : to_route('subscription.show')->withErrors([
+                'subscription' => 'No pudimos vincular una suscripción única con el correo de esta cuenta.',
+            ]);
     }
 
     public function start(Request $request): RedirectResponse
@@ -68,7 +111,7 @@ class SubscriptionController extends Controller
                 $detail = $error instanceof RequestException ? $error->response->json('message') : null;
 
                 if (is_string($detail) && trim($detail) !== '') {
-                    $message .= ' · '.\Illuminate\Support\Str::limit(trim($detail), 240);
+                    $message .= ' · '.Str::limit(trim($detail), 240);
                 }
             }
 

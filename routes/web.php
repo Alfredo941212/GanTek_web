@@ -94,6 +94,10 @@ Route::middleware('guest')->group(function (): void {
 
 // Rutas para usuarios autenticados
 Route::middleware('auth')->group(function (): void {
+    Route::post('/plan-y-pagos/vincular', [SubscriptionController::class, 'sendPublicPlanLink'])
+        ->middleware('throttle:3,1')->name('subscription.send-public-link');
+    Route::get('/plan-y-pagos/vincular', [SubscriptionController::class, 'linkPublicPlan'])
+        ->middleware(['signed', 'throttle:6,1'])->name('subscription.link-public');
     Route::get('/plan-y-pagos', [SubscriptionController::class, 'show'])->name('subscription.show');
     Route::post('/plan-y-pagos', [SubscriptionController::class, 'start'])->middleware('throttle:6,1')->name('subscription.start');
     Route::post('/plan-y-pagos/cancelar', [SubscriptionController::class, 'cancel'])->middleware('throttle:6,1')->name('subscription.cancel');

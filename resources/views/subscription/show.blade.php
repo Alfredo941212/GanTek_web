@@ -23,6 +23,13 @@
 
     <section class="panel" aria-labelledby="plan-mensual">
         <h2 id="plan-mensual">GanTek Premium</h2>
+        @if ($publicCheckoutUrl && ! $hasAccess)
+            <p>Si ya te suscribiste en Mercado Pago, usa el mismo correo en GanTek para vincular el pago.</p>
+            <form method="POST" action="{{ route('subscription.send-public-link') }}">
+                @csrf
+                <button type="submit" class="btn">Vincular mi suscripción</button>
+            </form>
+        @endif
         <p>Registra ganado, lotes y fincas sin límite.</p>
 
         @if ($price)
