@@ -18,7 +18,7 @@
     'step' => '0.01',
     'min' => '0.01'
 ])
-@include('partials.field', ['name' => 'estado', 'label' => 'Estado', 'type' => 'select', 'required' => true, 'value' => $registro?->estado ?? '', 'options' => ['Activo' => 'Activo', 'Inactivo' => 'Inactivo']])
+@include('partials.field', ['name' => 'estado', 'label' => 'Estado', 'type' => 'select', 'required' => true, 'value' => $registro?->estado ?? 'Activo', 'options' => ['Activo' => 'Activo', 'Inactivo' => 'Inactivo']])
 </div>
 <div class="form-actions"><button class="btn primary" type="submit">{{ $registro ? 'Guardar cambios' : 'Guardar registro' }}</button>
 <a class="btn" href="{{ route('lotes.index') }}">Cancelar</a>

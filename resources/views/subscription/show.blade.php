@@ -9,11 +9,12 @@
         <p class="alert error" role="alert">{{ $message }}</p>
     @enderror
 
-    <section class="panel" aria-labelledby="plan-actual">
-        <h2 id="plan-actual">Tu plan actual · {{ $hasAccess ? 'Premium' : 'Gratis' }}</h2>
-        <ul>
+    <div class="plan-page">
+    <section class="panel plan-current" aria-labelledby="plan-actual">
+        <div class="plan-heading"><div><span class="plan-eyebrow">TU CUENTA GANTEK</span><h2 id="plan-actual">Tu plan actual · {{ $hasAccess ? 'Premium' : 'Gratis' }}</h2><p>Consulta el espacio que utilizas en tu cuenta.</p></div><span class="plan-status">{{ $hasAccess ? 'Premium' : 'Gratis' }}</span></div>
+        <ul class="plan-usage">
             @foreach ($usage as $resource)
-                <li>{{ ucfirst($resource['label']) }} · {{ $resource['count'] }} / {{ $hasAccess ? 'sin límite' : $resource['limit'] }}</li>
+                <li><span>{{ ucfirst($resource['label']) }}</span><strong>{{ $resource['count'] }} <small>/ {{ $hasAccess ? 'sin límite' : $resource['limit'] }}</small></strong>@if(! $hasAccess && $resource['count'] >= $resource['limit'])<small class="plan-usage-limit">Límite alcanzado</small>@endif</li>
             @endforeach
         </ul>
         @if (! $hasAccess && collect($usage)->contains(fn (array $resource) => $resource['count'] > $resource['limit']))
@@ -21,25 +22,25 @@
         @endif
     </section>
 
-    <section class="panel" aria-labelledby="plan-mensual">
-        <h2 id="plan-mensual">GanTek Premium</h2>
-        <p>Registra ganado, lotes y fincas sin límite.</p>
+    <section class="panel plan-premium-card" aria-labelledby="plan-mensual">
+        <div class="plan-premium-top"><div><span class="plan-eyebrow">CRECE CON TU FINCA</span><h2 id="plan-mensual">GanTek Premium</h2><p>Registra ganado, lotes y fincas sin límite.</p></div><span class="plan-premium-star" aria-hidden="true">✦</span></div>
 
         @if ($price)
-            <p><strong>${{ number_format((float) $price, 2) }} MXN al mes</strong></p>
+            <p class="plan-price"><strong>${{ number_format((float) $price, 2) }}</strong> MXN <span>/ mes</span></p>
         @endif
 
         @switch($status)
             @case('available')
-                <p>Registro de ganado, control de producción y reportes de la finca.</p>
+                <ul class="plan-benefits"><li>Ganado, lotes y fincas sin límite</li><li>Control de producción y reportes de tu finca</li><li>Tus registros actuales se conservan</li></ul>
                 @if ($enabled)
-                    <p>El cobro se renueva cada mes. Puedes cancelar la renovación desde Plan y pagos.</p>
+                    <p class="plan-payment-note">Suscripción mensual con renovación automática. Puedes cancelar la renovación desde Plan y pagos. Premium se activa al confirmarse el pago.</p>
                     <form method="POST" action="{{ route('subscription.start') }}">
                         @csrf
-                        <button class="btn primary" type="submit">Suscribirme con Mercado Pago</button>
+                        <button class="btn primary plan-checkout" type="submit">Continuar con Mercado Pago →</button>
                     </form>
                 @else
-                    <p>Las suscripciones todavía no están disponibles.</p>
+                    <button class="btn plan-checkout" type="button" disabled>Pago temporalmente no disponible</button>
+                    <p class="plan-payment-note">La contratación de Premium aún no está habilitada. Inténtalo más tarde.</p>
                 @endif
                 @break
 
@@ -104,4 +105,5 @@
             @endif
         @endif
     </section>
+    </div>
 @endsection

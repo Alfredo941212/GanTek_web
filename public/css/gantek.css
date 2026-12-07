@@ -635,6 +635,68 @@ dialog::backdrop { background:#082a22aa; backdrop-filter:blur(4px) }
 
 ============================== */
 
+.plan-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.plan-page .panel { margin: 0; padding: clamp(1.25rem, 2vw, 2rem); }
+.plan-current { background: #f7faf3; }
+.plan-heading, .plan-premium-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.plan-heading h2, .plan-premium-top h2 { margin: .4rem 0; }
+.plan-heading p, .plan-premium-top p { margin: .5rem 0; }
+.plan-eyebrow { color: #54745c; font-size: .72rem; font-weight: 800; letter-spacing: .1em; }
+.plan-status { padding: .35rem .75rem; border-radius: 999px; background: #dcecd7; color: #205337; font-size: .8rem; font-weight: 700; }
+.plan-usage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; list-style: none; padding: 0; margin: 1.5rem 0; }
+.plan-usage li { padding: .85rem; background: #eaf3e4; border: 1px solid #d5e5cf; border-radius: .75rem; }
+.plan-usage li > span, .plan-usage li > strong, .plan-usage-limit { display: block; }
+.plan-usage li > span { color: #426249; font-size: .85rem; }
+.plan-usage li > strong { margin: .35rem 0; color: #143f2b; font-size: 1.4rem; }
+.plan-usage li > strong small { font-size: .75rem; font-weight: 500; }
+.plan-usage-limit { color: #87500d; font-size: .72rem; font-weight: 700; }
+.plan-premium-card { background: #fffdf5; border: 1px solid #d7bd77; border-top: 4px solid #d4a13b; }
+.plan-premium-card .plan-eyebrow { color: #8a631a; }
+.plan-premium-star { display: grid; place-items: center; width: 3rem; height: 3rem; color: #815708; background: #f9e8b6; border-radius: .85rem; font-size: 1.5rem; }
+.plan-price { color: #244c33; margin: 1.1rem 0; }
+.plan-price strong { color: #123e2b; font-size: 2rem; }
+.plan-price span { color: #526b58; }
+.plan-benefits { list-style: none; padding: 0; margin: 1.25rem 0; }
+.plan-benefits li { margin: .6rem 0; padding-left: 1.5rem; position: relative; }
+.plan-benefits li::before { content: '✓'; position: absolute; left: 0; color: #278050; font-weight: 800; }
+.plan-payment-note { color: #536b59; font-size: .85rem; line-height: 1.5; }
+.plan-checkout { margin-top: .5rem; }
+.plan-checkout:disabled { opacity: .6; cursor: not-allowed; }
+.plan-limit-alert { display: flex; gap: 1rem; padding: 1.25rem; margin-bottom: 1.5rem; border: 1px solid #d7b765; border-left: 5px solid #c5922c; border-radius: .9rem; background: #fff9e9; color: #264b34; box-shadow: 0 5px 16px #183e2b15; }
+.plan-limit-alert strong { color: #174b31; font-size: 1.1rem; }
+.plan-limit-alert p { margin: .45rem 0; }
+.plan-limit-alert .btn { margin-top: .5rem; }
+.plan-limit-alert:focus { outline: 3px solid #d5a743; outline-offset: 2px; }
+.plan-limit-mark { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: .7rem; background: #f5dfa7; color: #815708; font-size: 1.4rem; }
+@media (max-width: 900px) { .plan-page { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .plan-usage { grid-template-columns: 1fr; } .plan-usage li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; } .plan-usage li > strong { margin: 0; } .plan-checkout { width: 100%; } }
+
+.agenda-columns .agenda-list { order: -1; }
+.agenda-shortcut { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 40; }
+.agenda-shortcut summary { display: flex; align-items: center; gap: .6rem; padding: .65rem .9rem; color: #fff; background: #093e30; border: 2px solid #e4b950; border-radius: 999px; box-shadow: 0 5px 20px #092f2470; cursor: pointer; font-weight: 700; list-style: none; }
+.agenda-shortcut summary::-webkit-details-marker { display: none; }
+.agenda-shortcut summary:focus-visible { outline: 3px solid #d5a743; outline-offset: 3px; }
+.agenda-shortcut-icon { display: grid; place-items: center; width: 2rem; height: 2rem; color: #174a35; background: #f6f8ee; border-top: 5px solid #d5a743; border-radius: .3rem; font-size: .8rem; }
+.agenda-shortcut-count { display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .25rem; border-radius: 999px; background: #d69c35; color: #173622; font-size: .75rem; }
+.agenda-shortcut-panel { position: absolute; right: 0; bottom: calc(100% + .75rem); width: min(22rem, calc(100vw - 2.5rem)); max-height: min(65vh, 30rem); overflow-y: auto; padding: 1rem; background: #fff; color: #123a2b; border: 2px solid #267755; border-top: 5px solid #d4a13b; border-radius: 1rem; box-shadow: 0 14px 40px #092f2466; }
+.agenda-shortcut-heading, .agenda-shortcut-panel li { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; }
+.agenda-shortcut-heading small, .agenda-shortcut-panel li small { display: block; color: #536c5b; margin-top: .2rem; }
+.agenda-shortcut-heading strong { font-size: 1.05rem; }
+.agenda-shortcut-close { display: grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border: 1px solid #9ebca6; border-radius: .5rem; background: #edf5ec; color: #123a2b; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.agenda-shortcut-close:hover { background: #d6e9d7; }
+.agenda-shortcut-close:focus-visible { outline: 3px solid #d5a743; outline-offset: 2px; }
+.agenda-shortcut-summary { display: inline-block; margin-top: .8rem; color: #76500b; background: #f5e7c1; border-radius: 1rem; padding: .3rem .65rem; font-size: .75rem; font-weight: 700; }
+.agenda-shortcut-panel p { color: #536c5b; font-size: .85rem; margin: .8rem 0 .3rem; }
+.agenda-shortcut-panel ul { list-style: none; margin: .75rem 0 .8rem; padding: 0; }
+.agenda-shortcut-panel li { padding: .65rem 0; border-bottom: 1px solid #dce7d6; overflow-wrap: anywhere; }
+.agenda-shortcut-panel li em { color: #8a4d12; font-size: .75rem; font-style: normal; font-weight: 700; }
+.agenda-shortcut-panel li em { flex-shrink: 0; padding: .2rem .5rem; border-radius: 1rem; background: #f8e7c7; }
+.agenda-shortcut-panel li em.agenda-prioridad-media { color: #365b43; background: #e2efdf; }
+.agenda-shortcut-panel li em.agenda-prioridad-baja { color: #54685a; background: #eaf0e8; }
+.agenda-shortcut-panel .agenda-empty { color: #536c5b; font-size: .9rem; }
+.agenda-shortcut-panel .agenda-overdue { padding: .6rem .7rem; margin: 0 0 .8rem; background: #fff1da; border-radius: .5rem; color: #805012; font-weight: 600; }
+.agenda-shortcut-panel a { color: #16583e; font-weight: 700; }
+
 .agenda-task {
 
     border: 1px solid #e2e8f0;

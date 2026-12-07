@@ -95,7 +95,7 @@
         'label' => 'Estado',
         'type' => 'select',
         'required' => true,
-        'value' => $registro?->estado ?? '',
+        'value' => $registro?->estado ?? 'Activo',
         'options' => [
             'Activo' => 'Activo',
             'Vendido' => 'Vendido',
