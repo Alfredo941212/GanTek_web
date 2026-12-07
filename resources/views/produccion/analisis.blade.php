@@ -113,11 +113,11 @@
                     </span>
 
                     <strong>
-                        {{ number_format($promedioDiario, 2) }} L
+                        {{ $promedioDiario !== null ? number_format($promedioDiario, 2).' L' : 'Sin datos' }}
                     </strong>
 
                     <small>
-                        Producción promedio
+                        Por día con registros finalizados
                     </small>
                 </div>
             </div>
@@ -179,7 +179,7 @@
                     </span>
 
                     <strong>
-                        ${{ number_format($precioLitro, 2) }}
+                        {{ $precioLitro !== null ? '$'.number_format($precioLitro, 2) : 'Sin precio' }}
                     </strong>
 
                     <small>
@@ -199,15 +199,22 @@
                     </span>
 
                     <strong>
-                        ${{ number_format($ingresoEstimado, 2) }}
+                        {{ $ingresoEstimado !== null ? '$'.number_format($ingresoEstimado, 2) : 'No disponible' }}
                     </strong>
 
                     <small>
-                        Según precios históricos
+                        {{ $faltanPrecios ? 'Faltan precios históricos' : 'Según precios históricos · no es ganancia' }}
                     </small>
                 </div>
             </div>
 
+        </div>
+
+        <div class="analisis-cobertura" role="status">
+            <strong>{{ $diasRegistrados }} de {{ $diasPeriodo }} días con registros finalizados</strong>
+            <span>Los {{ $diasPeriodo - $diasRegistrados }} días sin registros no se consideran producción cero. La meta mostrada es la actual; un día registrado puede tener ordeñas pendientes.</span>
+            <span>El ingreso supone que toda la leche registrada se vende al precio histórico; no incluye costos ni representa ganancia.</span>
+            @if ($faltanPrecios)<span>Falta precio histórico en al menos un día; el ingreso y la diferencia económica no se pueden calcular completos.</span>@endif
         </div>
 
         {{-- ========================================================= --}}
@@ -241,7 +248,7 @@
                         </p>
                     @else
                         <p>
-                            La producción promedio del periodo fue de
+                            En los días con registros, el promedio fue de
                             <strong>
                                 {{ number_format($promedioDiario, 2) }} L
                             </strong>
@@ -257,7 +264,7 @@
                     <div class="estado-metricas">
 
                         <div>
-                            <span>Diferencia</span>
+                            <span>Diferencia vs. meta en días registrados</span>
 
                             @if ($diferenciaLitros === null)
                                 <strong>No disponible</strong>
@@ -282,7 +289,7 @@
                         </div>
 
                         <div>
-                            <span>Impacto estimado</span>
+                            <span>Diferencia estimada vs. meta</span>
 
                             @if ($impactoEstimado === null)
                                 <strong>No disponible</strong>
@@ -336,7 +343,7 @@
                         <span>Promedio diario</span>
 
                         <strong>
-                            {{ number_format($promedioDiario, 2) }} L
+                            {{ $promedioDiario !== null ? number_format($promedioDiario, 2).' L' : 'Sin datos' }}
                         </strong>
                     </div>
 
@@ -352,7 +359,7 @@
                         <span>Precio actual</span>
 
                         <strong>
-                            ${{ number_format($precioLitro, 2) }}
+                            {{ $precioLitro !== null ? '$'.number_format($precioLitro, 2) : 'Sin precio' }}
                         </strong>
                     </div>
 
@@ -360,7 +367,7 @@
                         <span>Ingreso estimado</span>
 
                         <strong>
-                            ${{ number_format($ingresoEstimado, 2) }} MXN
+                            {{ $ingresoEstimado !== null ? '$'.number_format($ingresoEstimado, 2).' MXN' : 'No disponible' }}
                         </strong>
                     </div>
 
@@ -396,6 +403,8 @@
                     No existen registros de producción para el periodo seleccionado.
                 </div>
             @else
+                <p class="grafica-ayuda">Cada barra representa un día con ordeñas finalizadas. Escala máxima: {{ number_format($maxLitros, 2) }} L; meta actual: {{ number_format($metaDiaria, 2) }} L. Desliza horizontalmente para ver más fechas.</p>
+                <div class="grafica-scroll" tabindex="0" role="region" aria-label="Gráfica de producción diaria, desplazable horizontalmente">
                 <div class="grafica">
 
                     @foreach ($produccionDiaria as $dia)
@@ -406,12 +415,13 @@
                         <div class="grafica-item">
 
                             <span class="grafica-valor">
-                                {{ number_format($dia['litros'], 0) }} L
+                                {{ number_format($dia['litros'], 2) }} L
                             </span>
 
                             <div class="grafica-columna">
+                                <span class="grafica-meta" style="bottom: {{ min(100, ($metaDiaria / $maxLitros) * 100) }}%;" aria-hidden="true"></span>
 
-                                <div class="grafica-barra
+                                <div role="img" aria-label="{{ $dia['fecha'] }}: {{ number_format($dia['litros'], 2) }} litros, {{ number_format($dia['cumplimiento'], 2) }} por ciento de la meta" class="grafica-barra
                                     {{ $dia['cumplimiento'] < 80 ? 'barra-baja' : ($dia['cumplimiento'] < 95 ? 'barra-atencion' : 'barra-normal') }}"
                                     style="height: {{ $altura }}%;">
                                 </div>
@@ -426,21 +436,23 @@
                     @endforeach
 
                 </div>
+                </div>
 
                 <div class="leyenda">
+                    <span><i class="leyenda-meta"></i> Meta diaria actual</span>
                     <span>
                         <i class="leyenda-normal"></i>
-                        Normal
+                        Desde 95 %
                     </span>
 
                     <span>
                         <i class="leyenda-atencion"></i>
-                        Atención
+                        De 80 % a menos de 95 %
                     </span>
 
                     <span>
                         <i class="leyenda-baja"></i>
-                        Producción baja
+                        Menos de 80 %
                     </span>
                 </div>
 
@@ -512,12 +524,12 @@
                                 </td>
 
                                 <td>
-                                    ${{ number_format($dia['precio_litro'], 2) }}
+                                    {{ $dia['precio_litro'] !== null ? '$'.number_format($dia['precio_litro'], 2) : 'Sin precio' }}
                                 </td>
 
                                 <td>
                                     <strong>
-                                        ${{ number_format($dia['ingreso_estimado'], 2) }}
+                                        {{ $dia['ingreso_estimado'] !== null ? '$'.number_format($dia['ingreso_estimado'], 2) : 'No disponible' }}
                                     </strong>
                                 </td>
 
@@ -580,6 +592,13 @@
         .analisis-produccion {
             padding: 8px 4px 30px;
         }
+
+        .analisis-cobertura { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; padding: 15px 18px; border-left: 4px solid #ca9b32; border-radius: 10px; background: #fff9e9; color: #395346; font-size: 14px; }
+        .analisis-cobertura strong { color: #173f2d; }
+        .grafica-ayuda { color: #526b5e; font-size: 14px; }
+        .grafica-scroll { overflow-x: auto; }
+        .grafica-scroll:focus-visible { outline: 3px solid #c6952b; outline-offset: 3px; }
+        .leyenda .leyenda-meta { width: 20px; height: 0; border-top: 2px dashed #8f6517; border-radius: 0; }
 
         .analisis-header {
             display: flex;
@@ -661,12 +680,14 @@
             border-radius: 16px;
             padding: 20px;
             box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+            border-top: 3px solid #7ca784;
         }
 
         .indicador-ingreso {
             background: linear-gradient(135deg,
                     #f5fff8,
                     #e4f5e8);
+            border-top-color: #c89a35;
         }
 
         .indicador-icono {
@@ -837,12 +858,15 @@
             gap: 22px;
             padding: 25px 15px 8px;
             border-bottom: 1px solid #c8d8d0;
+            width: max-content;
+            min-width: 100%;
+            box-sizing: border-box;
         }
 
         .grafica-item {
             flex: 1;
             height: 100%;
-            min-width: 60px;
+            min-width: 76px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -860,12 +884,15 @@
             width: 56px;
             display: flex;
             align-items: end;
+            position: relative;
         }
+
+        .grafica-meta { position: absolute; left: -8px; right: -8px; border-top: 2px dashed #8f6517; z-index: 1; pointer-events: none; }
 
         .grafica-barra {
             width: 100%;
             border-radius: 8px 8px 2px 2px;
-            min-height: 3px;
+            min-height: 0;
         }
 
         .barra-normal {
@@ -891,6 +918,7 @@
             gap: 22px;
             margin-top: 15px;
             font-size: 13px;
+            flex-wrap: wrap;
         }
 
         .leyenda span {

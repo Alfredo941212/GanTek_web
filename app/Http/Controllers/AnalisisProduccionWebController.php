@@ -20,15 +20,12 @@ class AnalisisProduccionWebController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $desde = $request->input(
-            'desde',
-            now()->subDays(6)->toDateString()
-        );
-
-        $hasta = $request->input(
-            'hasta',
-            now()->toDateString()
-        );
+        $fechas = $request->validate([
+            'desde' => ['nullable', 'date_format:Y-m-d', 'required_with:hasta'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'required_with:desde', 'after_or_equal:desde'],
+        ]);
+        $desde = $fechas['desde'] ?? now()->subDays(6)->toDateString();
+        $hasta = $fechas['hasta'] ?? now()->toDateString();
 
         /*
         |--------------------------------------------------------------------------
@@ -60,7 +57,7 @@ class AnalisisProduccionWebController extends Controller
 
         $precioLitro = $precioActual
             ? (float) $precioActual->precio_litro
-            : 0;
+            : null;
 
         /*
         |--------------------------------------------------------------------------
@@ -128,7 +125,7 @@ class AnalisisProduccionWebController extends Controller
 
                 $precioLitroDia = $precio
                     ? (float) $precio->precio_litro
-                    : 0;
+                    : null;
 
                 /*
                 |--------------------------------------------------------------------------
@@ -146,7 +143,7 @@ class AnalisisProduccionWebController extends Controller
                 |--------------------------------------------------------------------------
                 */
 
-                $ingresoDia = $litros * $precioLitroDia;
+                $ingresoDia = $precioLitroDia !== null ? $litros * $precioLitroDia : null;
 
                 return [
                     'fecha' => $fecha,
@@ -156,14 +153,8 @@ class AnalisisProduccionWebController extends Controller
                         $cumplimientoDia,
                         2
                     ),
-                    'precio_litro' => round(
-                        $precioLitroDia,
-                        2
-                    ),
-                    'ingreso_estimado' => round(
-                        $ingresoDia,
-                        2
-                    ),
+                    'precio_litro' => $precioLitroDia !== null ? round($precioLitroDia, 2) : null,
+                    'ingreso_estimado' => $ingresoDia !== null ? round($ingresoDia, 2) : null,
                 ];
             });
 
@@ -173,7 +164,8 @@ class AnalisisProduccionWebController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $promedioDiario = $produccionTotal / $dias;
+        $diasRegistrados = $produccionDiaria->count();
+        $promedioDiario = $diasRegistrados > 0 ? $produccionTotal / $diasRegistrados : null;
 
         if ($produccionDiaria->isEmpty()) {
 
@@ -200,8 +192,8 @@ class AnalisisProduccionWebController extends Controller
 |--------------------------------------------------------------------------
 */
 
-        $ingresoEstimado = (float) $produccionDiaria
-            ->sum('ingreso_estimado');
+        $faltanPrecios = $produccionDiaria->contains(fn (array $dia): bool => $dia['precio_litro'] === null);
+        $ingresoEstimado = $diasRegistrados > 0 && ! $faltanPrecios ? (float) $produccionDiaria->sum('ingreso_estimado') : null;
 
         if ($produccionDiaria->isEmpty()) {
 
@@ -209,77 +201,11 @@ class AnalisisProduccionWebController extends Controller
             $impactoEstimado = null;
         } else {
 
-            /*
-    |--------------------------------------------------------------------------
-    | Diferencia contra la meta del periodo completo
-    |--------------------------------------------------------------------------
-    */
-
-            $metaPeriodo = $metaDiaria * $dias;
-
-            $diferenciaLitros =
-                $produccionTotal - $metaPeriodo;
-
-            /*
-    |--------------------------------------------------------------------------
-    | Impacto económico usando precio histórico por día
-    |--------------------------------------------------------------------------
-    */
-
-            $impactoEstimado = 0;
-
-            $fechaActual = Carbon::parse($desde);
-            $fechaFinal = Carbon::parse($hasta);
-
-            while ($fechaActual->lte($fechaFinal)) {
-
-                $fecha = $fechaActual->format('Y-m-d');
-
-                /*
-        | Producción registrada para ese día.
-        | Si no hubo registro, se considera 0 L
-        | para comparar contra la meta del periodo.
-        */
-
-                $produccionDia = $produccionDiaria
-                    ->firstWhere('fecha', $fecha);
-
-                $litrosDia = $produccionDia
-                    ? (float) $produccionDia['litros']
-                    : 0;
-
-                /*
-        | Buscar precio histórico vigente
-        | para esa fecha.
-        */
-
-                $precio = PrecioLeche::query()
-                    ->where('user_id', $user->id)
-                    ->whereDate('fecha_inicio', '<=', $fecha)
-                    ->where(function ($query) use ($fecha) {
-                        $query
-                            ->whereNull('fecha_fin')
-                            ->orWhereDate('fecha_fin', '>=', $fecha);
-                    })
-                    ->latest('fecha_inicio')
-                    ->first();
-
-                $precioDia = $precio
-                    ? (float) $precio->precio_litro
-                    : 0;
-
-                /*
-        | Diferencia e impacto del día
-        */
-
-                $diferenciaDia =
-                    $litrosDia - $metaDiaria;
-
-                $impactoEstimado +=
-                    $diferenciaDia * $precioDia;
-
-                $fechaActual->addDay();
-            }
+            $metaPeriodo = $metaDiaria * $diasRegistrados;
+            $diferenciaLitros = $produccionTotal - $metaPeriodo;
+            $impactoEstimado = $faltanPrecios ? null : $produccionDiaria->sum(
+                fn (array $dia): float => ($dia['litros'] - $metaDiaria) * $dia['precio_litro']
+            );
         }
 
         /*
@@ -297,10 +223,10 @@ class AnalisisProduccionWebController extends Controller
                 2
             ),
 
-            'promedioDiario' => round(
-                $promedioDiario,
-                2
-            ),
+            'promedioDiario' => $promedioDiario !== null ? round($promedioDiario, 2) : null,
+            'diasPeriodo' => (int) $dias,
+            'diasRegistrados' => $diasRegistrados,
+            'faltanPrecios' => $faltanPrecios,
 
             'metaDiaria' => round(
                 $metaDiaria,
@@ -313,15 +239,9 @@ class AnalisisProduccionWebController extends Controller
 
             'estado' => $estado,
 
-            'precioLitro' => round(
-                $precioLitro,
-                2
-            ),
+            'precioLitro' => $precioLitro !== null ? round($precioLitro, 2) : null,
 
-            'ingresoEstimado' => round(
-                $ingresoEstimado,
-                2
-            ),
+            'ingresoEstimado' => $ingresoEstimado !== null ? round($ingresoEstimado, 2) : null,
 
             'diferenciaLitros' => $diferenciaLitros !== null
                 ? round($diferenciaLitros, 2)
