@@ -30,14 +30,24 @@
         ['vacunas.index', 'Catálogo de vacunas', 'vacunas.*'],
         ['vacunaciones.index', 'Vacunaciones', 'vacunaciones.*'],
         ['ordenios.index', 'Ordeños', 'ordenios.*'],
+        ['subscription.show', 'Plan y pagos', 'subscription.*'],
         ['agenda.index', 'Agenda', 'agenda.*'],
-        ['descargar.app', 'Descargar aplicación', 'descargar.*'],
+        ['produccion.analisis', 'Análisis de producción', 'produccion.*'],
+       
         //['ia.index', 'Análisis IA', 'ia.*'],
         //  ['produccion.index', 'Producción y reportes', 'produccion.*'],
     ] as [$route, $label, $pattern])
                     <a href="{{ route($route) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
-
-                        @if ($label === 'Agenda')
+                        @if ($label === 'Análisis de producción')
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 19V10" />
+                                <path d="M10 19V5" />
+                                <path d="M16 19v-7" />
+                                <path d="M22 19H2" />
+                            </svg>
+                        @elseif ($label === 'Agenda')
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">
@@ -53,22 +63,7 @@
                                 <path d="M12 7v9" />
                                 <path d="m8 12 4 4 4-4" />
                             </svg>
-                        @elseif($label === 'Análisis IA')
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                                stroke-linejoin="round" aria-hidden="true">
-                                <path d="M12 18V5a3 3 0 0 0-5.7-1.3
-                     4 4 0 0 0-3.3 6.1
-                     4 4 0 0 0 1 7.4
-                     3 3 0 0 0 5 2.2
-                     3 3 0 0 0 3-1.4Z" />
-                                <path d="M12 18V5a3 3 0 0 1 5.7-1.3
-                     4 4 0 0 1 3.3 6.1
-                     4 4 0 0 1-1 7.4
-                     3 3 0 0 1-5 2.2
-                     3 3 0 0 1-3-1.4Z" />
-                                <path d="M8 9h1M15 9h1M8 15h1M15 15h1" />
-                            </svg>
+                        
                         @else
                             @include('partials.icon', ['name' => $label])
                         @endif
@@ -143,7 +138,8 @@
                     @endif
                 @endforeach
                 @if ($errors->any())
-                    <div class="alert error validation-summary" role="alert" tabindex="-1"><strong>Revisa los datos
+                    <div class="alert error validation-summary" role="alert" tabindex="-1"><strong>Revisa los
+                            datos
                             del formulario</strong>
                         <ul>
                             @foreach ($errors->all() as $error)

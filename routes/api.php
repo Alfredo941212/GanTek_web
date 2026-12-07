@@ -18,16 +18,20 @@ use App\Http\Controllers\Api\VacunacionController;
 use App\Http\Controllers\Api\VacunaController;
 use App\Http\Controllers\Api\VeterinarioController;
 use Illuminate\Http\Request;
+use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\AiChatController;
 use App\Http\Controllers\Api\ReporteProduccionPdfController;
 use App\Http\Controllers\Api\ReporteProduccionExcelController;
+use App\Http\Controllers\Api\AnalisisProduccionController;
 /*
 |--------------------------------------------------------------------------
 | Catálogos geográficos
 |--------------------------------------------------------------------------
 */
+
+Route::post('/webhooks/mercado-pago', [SubscriptionController::class, 'webhook']);
 
 Route::prefix('ubicaciones')
     ->name('api.ubicaciones.')
@@ -97,7 +101,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Ordeños
     Route::apiResource('ordenios', RegistroOrdenioController::class)
         ->names('api.ordenios');
-
+    //Producción analisis
+    Route::get('/produccion/analisis', [AnalisisProduccionController::class, 'index']);
     // Veterinarios
     Route::apiResource('veterinarios', VeterinarioController::class)
         ->names('api.veterinarios');

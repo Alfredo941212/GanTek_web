@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\FincaRequest;
 use App\Models\Finca;
+use App\Services\PlanLimitsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,9 +24,13 @@ class FincaController extends Controller
         return view('fincas.create', []);
     }
 
-    public function store(FincaRequest $request): RedirectResponse
+    public function store(FincaRequest $request, PlanLimitsService $plans): RedirectResponse
     {
-        $request->user()->fincas()->create($request->datosFinca());
+        $plans->create(
+            $request->user(),
+            Finca::class,
+            fn (): Finca => $request->user()->fincas()->create($request->datosFinca()),
+        );
 
         return redirect()->route('fincas.index')->with('success', 'Registro creado correctamente.');
     }

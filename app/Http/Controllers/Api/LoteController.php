@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoteRequest;
 use App\Models\Lote;
+use App\Services\PlanLimitsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,9 +24,13 @@ class LoteController extends Controller
         ]);
     }
 
-    public function store(LoteRequest $request): JsonResponse
+    public function store(LoteRequest $request, PlanLimitsService $plans): JsonResponse
     {
-        $lote = Lote::create($request->validated());
+        $lote = $plans->create(
+            $request->user(),
+            Lote::class,
+            fn (): Lote => Lote::create($request->validated()),
+        );
 
         $lote->load('finca:id,nombre');
 

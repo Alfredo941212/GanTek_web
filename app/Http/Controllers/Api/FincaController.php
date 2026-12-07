@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FincaRequest;
 use App\Models\Finca;
+use App\Services\PlanLimitsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -22,11 +23,13 @@ class FincaController extends Controller
         ]);
     }
 
-    public function store(FincaRequest $request): JsonResponse
+    public function store(FincaRequest $request, PlanLimitsService $plans): JsonResponse
     {
-        $finca = $request->user()
-            ->fincas()
-            ->create($request->datosFinca());
+        $finca = $plans->create(
+            $request->user(),
+            Finca::class,
+            fn (): Finca => $request->user()->fincas()->create($request->datosFinca()),
+        );
 
         return response()->json([
             'message' => 'Finca registrada correctamente.',

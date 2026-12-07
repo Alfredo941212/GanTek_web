@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\GanadoRequest;
 use App\Models\Ganado;
 use App\Models\Lote;
+use App\Services\PlanLimitsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,9 +35,13 @@ class GanadoController extends Controller
         return view('cattle.create', ['lotes' => Lote::forUser($request->user())->where('estado', 'Activo')->with('finca')->get()]);
     }
 
-    public function store(GanadoRequest $request): RedirectResponse
+    public function store(GanadoRequest $request, PlanLimitsService $plans): RedirectResponse
     {
-        Ganado::create($request->validated());
+        $plans->create(
+            $request->user(),
+            Ganado::class,
+            fn (): Ganado => Ganado::create($request->validated()),
+        );
 
         return redirect()->route('ganado.index')->with('success', 'Animal registrado correctamente.');
     }
