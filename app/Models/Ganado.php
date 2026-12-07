@@ -31,6 +31,7 @@ class Ganado extends Model
         'produccion_minima_diaria',
         'estado',
         'observaciones',
+        'foto_path',
     ];
 
     public function setFechaNacimientoAttribute(\DateTimeInterface|string|null $value): void
