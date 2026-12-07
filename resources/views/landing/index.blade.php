@@ -21,7 +21,7 @@
         <nav class="wrap nav"><a class="brand" href="{{ route('inicio') }}"><img
                     src="{{ asset('landing/assets/logo.svg') }}" alt="GanTek"></a><button class="menu"
                 aria-controls="links" aria-expanded="false">Menú ☰</button>
-            <div id="links"><a href="#inicio">Inicio</a><a href="#funciones">Funciones</a><a
+            <div id="links"><a href="#inicio">Inicio</a><a href="#planes">Planes</a><a href="#funciones">Funciones</a><a
                     href="#tecnologia">Tecnología</a><a href="#app">Aplicación</a><a href="#equipo">Nosotros</a><a
                     href="#contacto">Contacto</a><a class="btn" href="{{ route('login') }}">Iniciar sesión ↗</a>
             </div>
@@ -46,6 +46,31 @@
             <div><b>Chiapas, México</b><small>Enfoque ganadero regional</small></div>
             <div><b>Versión 1.0.0</b><small>Desarrollado por SAMJ TECH</small></div>
         </div>
+        <section id="planes" class="wrap section" aria-labelledby="planes-titulo">
+            <h2 id="planes-titulo">Elige tu plan</h2>
+            <div class="plans-grid">
+                <article class="plan-card">
+                    <h3>Gratis</h3>
+                    <p class="plan-price">$0 MXN</p>
+                    <p>Organiza tu rancho y lleva el control diario de tu ganado.</p>
+                    <ul>
+                        <li>Hasta 10 animales</li>
+                        <li>Hasta 2 lotes</li>
+                        <li>1 finca</li>
+                    </ul>
+                    <a class="btn" href="{{ auth()->check() ? route('dashboard') : route('login', ['plan' => 'gratis']) }}">Empezar gratis</a>
+                </article>
+                <article class="plan-card plan-premium">
+                    <h3>Premium</h3>
+                    <p class="plan-price">${{ number_format((float) config('services.mercado_pago.monthly_price'), 2) }} MXN al mes</p>
+                    <p>Gestiona tu rancho con registros de ganado, lotes y fincas sin límite.</p>
+                    <ul>
+                        <li>Ganado, lotes y fincas sin límite</li>
+                        <li>Control de producción y reportes</li>
+                    </ul>
+<a class="btn" href="{{ app()->isLocal() ? 'https://mpago.la/2Q2EP4T' : (auth()->check() ? route('subscription.show') : route('login', ['plan' => 'premium'])) }}">Elegir Premium</a>                </article>
+            </div>
+        </section>
         <section id="funciones" class="wrap section">
             <p class="eyebrow">SOLUCIONES PARA EL CAMPO</p>
             <h2>Todo lo esencial para tu finca.</h2>

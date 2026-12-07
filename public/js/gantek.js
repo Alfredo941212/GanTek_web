@@ -52,6 +52,7 @@ document.addEventListener('submit', event => {
         dialog.querySelector('#confirm-title').textContent = form.dataset.confirmTitle;
         dialog.querySelector('#confirm-record').textContent = form.dataset.confirmName;
         dialog.querySelector('#confirm-description').textContent = form.dataset.confirmMessage;
+        dialog.querySelector('.dialog-actions [data-cancel]').textContent = form.dataset.confirmCancelLabel || 'Cancelar';
         dialog.querySelector('[data-confirm]').textContent = form.dataset.confirmLabel;
         dialog.showModal();
         return;

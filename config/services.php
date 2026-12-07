@@ -58,7 +58,7 @@ return [
     'mercado_pago' => [
         'token' => env('MERCADO_PAGO_ACCESS_TOKEN'),
         'webhook_secret' => env('MERCADO_PAGO_WEBHOOK_SECRET'),
-        'monthly_price' => env('MERCADO_PAGO_MONTHLY_PRICE'),
+        'monthly_price' => env('MERCADO_PAGO_MONTHLY_PRICE', 329),
     ],
 
     'anthropic' => [
